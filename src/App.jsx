@@ -191,10 +191,10 @@ export default function App() {
       userPhoto,
       bizLogo,
       brand: {
-        name: brand.name.trim() || "Your Business Name",
-        tagline: brand.tagline.trim() || "Quality Products & Services",
-        phone: brand.phone.trim() || "+91 98765 43210",
-        web: brand.web.trim() || "yourbrand.in"
+        name: brand.name.trim(),
+        tagline: brand.tagline.trim(),
+        phone: brand.phone.trim(),
+        web: brand.web.trim()
       },
       proUnlocked
     };
@@ -669,7 +669,7 @@ export default function App() {
                       dir={langMeta.dir}
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
-                      placeholder="e.g., Sanajit"
+                      placeholder="e.g., Your Name"
                       className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100"
                     />
                   </div>
@@ -699,7 +699,7 @@ export default function App() {
                         setBrand((prev) => ({ ...prev, name: val }));
                         syncLocalized(activeEvent, lang, "business", val);
                       }}
-                      placeholder="e.g., Royal Jewellers or Tech Studio"
+                      placeholder="e.g., Your Shop or Studio Name"
                       className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100"
                     />
                   </div>
@@ -711,7 +711,7 @@ export default function App() {
                       type="text"
                       value={brand.tagline}
                       onChange={(e) => setBrand((prev) => ({ ...prev, tagline: e.target.value }))}
-                      placeholder="e.g., Flat 20% Festive Discount"
+                      placeholder="Optional (e.g., Festive Offer or Tagline)"
                       className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100"
                     />
                   </div>
@@ -724,19 +724,19 @@ export default function App() {
                         type="text"
                         value={brand.phone}
                         onChange={(e) => setBrand((prev) => ({ ...prev, phone: e.target.value }))}
-                        placeholder="+91 98765 43210"
+                        placeholder="Optional (e.g., +00 0000 0000)"
                         className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100"
                       />
                     </div>
                     <div>
                       <label className="mb-1 block text-xs font-semibold text-slate-400">
-                        Website / Instagram
+                        Website / Social Handle
                       </label>
                       <input
                         type="text"
                         value={brand.web}
                         onChange={(e) => setBrand((prev) => ({ ...prev, web: e.target.value }))}
-                        placeholder="@yourbrand"
+                        placeholder="Optional (e.g., @yourhandle)"
                         className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100"
                       />
                     </div>
