@@ -107,7 +107,6 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
     }
     drawStar(ctx, 0, 0, 8, radius * 0.34, radius * 0.14, "#fef08a");
   } else if (id.includes("lunar")) {
-    // Festive red & gold paper lantern
     const sway = Math.sin(timeSec * 2.5) * 0.07;
     ctx.rotate(sway);
     ctx.fillStyle = "#facc15";
@@ -132,7 +131,6 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
     ctx.ellipse(0, -radius * 0.12, radius * 0.3, radius * 0.52, 0, 0, Math.PI * 2);
     ctx.stroke();
   } else if (id.includes("valentine") || id.includes("mother")) {
-    // Glowing layered heart
     const beat = 1 + Math.sin(timeSec * 4) * 0.06;
     ctx.scale(beat, beat);
     drawHeart(ctx, 0, radius * 0.28, radius * 1.15, "#fb7185");
@@ -140,7 +138,6 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
     drawStar(ctx, -radius * 0.45, -radius * 0.4, 4, 16, 6, "#fef08a");
     drawStar(ctx, radius * 0.5, -radius * 0.28, 4, 13, 5, "#ffffff");
   } else if (id.includes("women")) {
-    // Blossoming purple/pink lotus & Venus sparkle
     ctx.save();
     ctx.rotate(timeSec * 0.2);
     for (let i = 0; i < 8; i++) {
@@ -156,7 +153,6 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
     ctx.restore();
     drawStar(ctx, 0, 0, 6, radius * 0.28, radius * 0.12, "#fef08a");
   } else if (id.includes("easter")) {
-    // Decorated spring Easter egg
     const wobble = Math.sin(timeSec * 2.6) * 0.06;
     ctx.rotate(wobble);
     ctx.save();
@@ -176,7 +172,6 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
     ctx.ellipse(0, 0, radius * 0.58, radius * 0.76, 0, 0, Math.PI * 2);
     ctx.stroke();
   } else if (id.includes("halloween")) {
-    // Glowing pumpkin lantern
     ctx.fillStyle = "#16a34a";
     ctx.fillRect(-10, -radius * 0.78, 20, 26);
     ctx.beginPath();
@@ -186,7 +181,6 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
     ctx.strokeStyle = "#fb923c";
     ctx.lineWidth = 5;
     ctx.stroke();
-    // Glowing eyes & grin
     ctx.fillStyle = "#fef08a";
     ctx.beginPath();
     ctx.moveTo(-36, -16);
@@ -204,7 +198,6 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
     ctx.arc(0, 12, 36, 0.15 * Math.PI, 0.85 * Math.PI);
     ctx.fill();
   } else if (id.includes("thanksgiving")) {
-    // Golden autumn leaf burst
     const sway = Math.sin(timeSec * 2.2) * 0.06;
     ctx.rotate(sway);
     for (let i = -2; i <= 2; i++) {
@@ -562,7 +555,7 @@ export function drawPosterFrame(ctx, canvas, config, timeSec = 0) {
     ctx.stroke();
   }
 
-  // 4. Top Badge (extra spacing above vector centerpiece)
+  // 4. Top Badge
   const badgeY = isVertical ? 190 : 84;
   ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
   drawRoundedRect(ctx, W / 2 - 230, badgeY, 460, 58, 29);
@@ -620,7 +613,7 @@ export function drawPosterFrame(ctx, canvas, config, timeSec = 0) {
   wrapText(ctx, customMsg, W / 2, msgY, W - 200, 52, 4);
   ctx.restore();
 
-  // 8. Footer: Personal Sender Pill OR Business Branding Bar
+  // 8. Footer: Personal Sender Pill OR Dynamic Business Branding Bar
   if (mode === "personal") {
     const pillY = H - (isVertical ? 340 : 216);
     ctx.fillStyle = "rgba(15, 23, 42, 0.8)";
@@ -666,20 +659,56 @@ export function drawPosterFrame(ctx, canvas, config, timeSec = 0) {
     }
 
     const darkText = templateId === "promo";
+    const nameVal = (brand.name || "").trim();
+    const tagVal = (brand.tagline || "").trim();
+    const contactLine = [(brand.phone || "").trim(), (brand.web || "").trim()]
+      .filter(Boolean)
+      .join("  •  ");
+    const hasAnyBrand = Boolean(nameVal || tagVal || contactLine);
+
+    const lines = hasAnyBrand
+      ? [
+          nameVal && {
+            text: nameVal.slice(0, 28),
+            font: "800 42px system-ui, sans-serif",
+            color: darkText ? "#0f172a" : event.accent
+          },
+          tagVal && {
+            text: tagVal.slice(0, 42),
+            font: "500 27px system-ui, sans-serif",
+            color: darkText ? "#334155" : "#e2e8f0"
+          },
+          contactLine && {
+            text: contactLine.slice(0, 46),
+            font: "600 25px system-ui, sans-serif",
+            color: darkText ? "#0f172a" : "#94a3b8"
+          }
+        ].filter(Boolean)
+      : [
+          {
+            text: "Your Business Name",
+            font: "800 40px system-ui, sans-serif",
+            color: darkText ? "#0f172a" : event.accent
+          },
+          {
+            text: "Add tagline, phone, or website below",
+            font: "500 25px system-ui, sans-serif",
+            color: darkText ? "#475569" : "#94a3b8"
+          }
+        ];
+
+    const lineGap = 48;
+    const totalBlockH = (lines.length - 1) * lineGap;
+    let startY = barY + barH / 2 - totalBlockH / 2 + 12;
+
     ctx.direction = "ltr";
     ctx.textAlign = "left";
-    ctx.fillStyle = darkText ? "#0f172a" : event.accent;
-    ctx.font = "800 40px system-ui, sans-serif";
-    ctx.fillText((brand.name || "Your Business Name").slice(0, 28), textX, barY + 76);
-
-    ctx.fillStyle = darkText ? "#334155" : "#e2e8f0";
-    ctx.font = "500 26px system-ui, sans-serif";
-    ctx.fillText((brand.tagline || "Quality Products & Services").slice(0, 42), textX, barY + 122);
-
-    ctx.fillStyle = darkText ? "#0f172a" : "#94a3b8";
-    ctx.font = "600 24px system-ui, sans-serif";
-    const contactLine = `${brand.phone || "+91 98765 43210"}  •  ${brand.web || "yourbrand.in"}`;
-    ctx.fillText(contactLine.slice(0, 46), textX, barY + 170);
+    lines.forEach((item) => {
+      ctx.fillStyle = item.color;
+      ctx.font = item.font;
+      ctx.fillText(item.text, textX, startY);
+      startY += lineGap;
+    });
     ctx.textAlign = "center";
   }
 
@@ -864,3 +893,4 @@ export function playCelebrationSound() {
     // Ignore autoplay restrictions
   }
 }
+
