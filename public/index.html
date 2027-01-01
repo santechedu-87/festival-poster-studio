@@ -1,0 +1,221 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Festival Poster Studio - 365-Day Wishes & Business Posters</title>
+  <meta name="description" content="Create custom festival wishes, interactive greeting links, and branded business posters for WhatsApp and Instagram all year round." />
+  <style>
+    :root {
+      --bg: #0b1120;
+      --card: #111827;
+      --border: #1f2937;
+      --text: #f8fafc;
+      --muted: #94a3b8;
+      --primary: #f59e0b;
+      --primary-dark: #d97706;
+      --whatsapp: #22c55e;
+    }
+    * { box-sizing: border-box; margin: 0; padding: 0; font-family: system-ui, -apple-system, Segoe UI, Roboto, sans-serif; }
+    body { background: var(--bg); color: var(--text); min-height: 100vh; padding-bottom: 84px; }
+    .container { max-width: 960px; margin: 0 auto; padding: 14px; }
+    header { display: flex; justify-content: space-between; align-items: center; padding: 10px 0 14px; border-bottom: 1px solid var(--border); gap: 10px; }
+    .brand-title { font-size: 1.15rem; font-weight: 800; letter-spacing: -0.3px; }
+    .brand-title span { color: var(--primary); }
+    .pro-pill { background: linear-gradient(135deg, #f59e0b, #ea580c); color: #000; font-weight: 700; border: none; padding: 7px 12px; border-radius: 999px; font-size: 0.8rem; cursor: pointer; }
+
+    .hero { margin-top: 14px; background: linear-gradient(135deg, #1e293b, #0f172a); border: 1px solid var(--border); border-radius: 16px; padding: 16px; text-align: center; }
+    .hero-tag { display: inline-block; background: rgba(245,158,11,0.18); color: #fbbf24; font-size: 0.72rem; font-weight: 700; padding: 4px 10px; border-radius: 999px; letter-spacing: 0.6px; }
+    .hero h1 { font-size: 1.35rem; margin: 8px 0 4px; }
+    .countdown { display: flex; justify-content: center; gap: 10px; margin-top: 10px; }
+    .cd-box { background: rgba(15,23,42,0.85); border: 1px solid #334155; border-radius: 10px; padding: 8px 12px; min-width: 62px; }
+    .cd-num { font-size: 1.15rem; font-weight: 800; color: #fbbf24; display: block; }
+    .cd-lbl { font-size: 0.68rem; color: var(--muted); }
+
+    .ad-slot { margin: 14px 0; border: 1px dashed #334155; background: rgba(15,23,42,0.6); color: var(--muted); border-radius: 12px; padding: 12px; text-align: center; font-size: 0.78rem; }
+
+    .mode-switch { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; background: var(--card); border: 1px solid var(--border); padding: 6px; border-radius: 12px; margin: 14px 0; }
+    .mode-btn { background: transparent; color: var(--muted); border: none; padding: 10px; border-radius: 8px; font-weight: 700; cursor: pointer; font-size: 0.9rem; }
+    .mode-btn.active { background: var(--primary); color: #000; }
+
+    .event-strip { display: flex; gap: 8px; overflow-x: auto; padding-bottom: 8px; scrollbar-width: none; }
+    .event-strip::-webkit-scrollbar { display: none; }
+    .chip { white-space: nowrap; background: var(--card); border: 1px solid var(--border); color: var(--text); padding: 8px 13px; border-radius: 999px; font-size: 0.82rem; cursor: pointer; }
+    .chip.active { border-color: var(--primary); background: rgba(245,158,11,0.16); color: #fde68a; font-weight: 700; }
+
+    .workspace { display: grid; grid-template-columns: 1fr; gap: 16px; margin-top: 12px; }
+    @media (min-width: 768px) { .workspace { grid-template-columns: 1fr 1fr; align-items: start; } }
+
+    .panel { background: var(--card); border: 1px solid var(--border); border-radius: 16px; padding: 16px; }
+    .panel h2 { font-size: 1rem; margin-bottom: 12px; }
+    .canvas-wrap { display: flex; flex-direction: column; align-items: center; }
+    canvas { width: 100%; max-width: 400px; height: auto; border-radius: 12px; box-shadow: 0 12px 30px rgba(0,0,0,0.45); background: #0f172a; }
+
+    .ratio-row { display: flex; gap: 8px; margin-bottom: 12px; width: 100%; max-width: 400px; }
+    .ratio-btn { flex: 1; background: #1e293b; color: var(--text); border: 1px solid #334155; padding: 8px; border-radius: 8px; font-size: 0.82rem; font-weight: 600; cursor: pointer; }
+    .ratio-btn.active { border-color: var(--primary); color: #fbbf24; }
+
+    .field { margin-bottom: 11px; }
+    label { display: block; font-size: 0.78rem; color: var(--muted); margin-bottom: 4px; font-weight: 600; }
+    input, textarea, select { width: 100%; background: #0f172a; color: var(--text); border: 1px solid #334155; border-radius: 10px; padding: 10px 12px; font-size: 0.9rem; }
+    textarea { resize: vertical; min-height: 68px; }
+
+    .btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 12px; }
+    .btn { border: none; border-radius: 10px; padding: 12px; font-weight: 700; font-size: 0.88rem; cursor: pointer; text-align: center; }
+    .btn-primary { background: var(--primary); color: #000; }
+    .btn-wa { background: var(--whatsapp); color: #052e16; }
+    .btn-secondary { background: #1e293b; color: var(--text); border: 1px solid #334155; width: 100%; margin-top: 8px; }
+
+    .hidden { display: none !important; }
+    .status-note { margin-top: 8px; font-size: 0.78rem; color: #34d399; text-align: center; min-height: 18px; }
+
+    /* Surprise Curtain for Viral Shared Links */
+    #surpriseOverlay { position: fixed; inset: 0; background: radial-gradient(circle at center, #3b0764, #09090b); z-index: 999; display: flex; flex-direction: column; align-items: center; justify-content: center; text-align: center; padding: 24px; }
+    .gift-btn { font-size: 4.5rem; background: none; border: none; cursor: pointer; animation: pulse 1.4s infinite; }
+    @keyframes pulse { 0%, 100% { transform: scale(1); } 50% { transform: scale(1.12); } }
+    #surpriseTitle { font-size: 1.5rem; margin: 14px 0 8px; color: #fde047; }
+    #surpriseSub { color: #e2e8f0; margin-bottom: 20px; font-size: 0.95rem; }
+
+    /* Pro Modal */
+    #proModal { position: fixed; inset: 0; background: rgba(0,0,0,0.75); z-index: 998; display: flex; align-items: center; justify-content: center; padding: 16px; }
+    .modal-box { background: var(--card); border: 1px solid #334155; border-radius: 16px; padding: 20px; max-width: 380px; width: 100%; }
+    .modal-box ul { margin: 12px 0 16px 18px; color: #cbd5e1; font-size: 0.88rem; line-height: 1.6; }
+
+    .bottom-nav { position: fixed; bottom: 0; left: 0; right: 0; background: #0f172a; border-top: 1px solid var(--border); display: grid; grid-template-columns: repeat(3, 1fr); padding: 8px 6px; z-index: 50; }
+    .nav-item { background: none; border: none; color: var(--muted); font-size: 0.76rem; font-weight: 600; padding: 6px; cursor: pointer; }
+    .nav-item.active { color: var(--primary); }
+  </style>
+</head>
+<body>
+  <!-- Viral Shared Link Curtain -->
+  <div id="surpriseOverlay" class="hidden">
+    <button class="gift-btn" id="openGiftBtn" aria-label="Open Surprise">🎁</button>
+    <h2 id="surpriseTitle">You received a special surprise!</h2>
+    <p id="surpriseSub">Tap the gift box to reveal your personalized greeting</p>
+    <button class="btn btn-primary" id="openGiftCta" style="max-width:240px;width:100%;">Tap to Open</button>
+  </div>
+
+  <!-- Pro Upgrade Preview Modal -->
+  <div id="proModal" class="hidden">
+    <div class="modal-box">
+      <h3>Unlock Pro Studio</h3>
+      <ul>
+        <li>Remove corner watermark on all 1080p HD posters</li>
+        <li>100% Ad-free experience for you and your clients</li>
+        <li>Save multiple business brand profiles</li>
+        <li>Priority access to animated Status video exports</li>
+      </ul>
+      <button class="btn btn-primary" id="unlockDemoBtn" style="width:100%;">Test Free Watermark Removal (Demo)</button>
+      <button class="btn btn-secondary" id="closeProBtn">Close</button>
+    </div>
+  </div>
+
+  <div class="container">
+    <header>
+      <div class="brand-title">Festival<span>Poster</span> Studio</div>
+      <button class="pro-pill" id="openProBtn">Go Pro</button>
+    </header>
+
+    <!-- Auto-Switching Festival Hero -->
+    <section class="hero">
+      <span class="hero-tag" id="heroBadge">AUTO-SWITCHING 2027 CALENDAR</span>
+      <h1 id="heroTitle">Loading next festival...</h1>
+      <div class="countdown" id="countdownBox"></div>
+    </section>
+
+    <!-- AdSense / Monetag Top Banner Slot -->
+    <div class="ad-slot" id="adTopSlot">Ad Slot (320x50 / Responsive Display Ad Ready)</div>
+
+    <!-- Personal vs Business Toggle -->
+    <div class="mode-switch">
+      <button class="mode-btn active" id="modePersonal">Personal Wishes</button>
+      <button class="mode-btn" id="modeBusiness">Business Poster</button>
+    </div>
+
+    <!-- Festival + Evergreen Strip -->
+    <div class="event-strip" id="eventStrip"></div>
+
+    <!-- Main Studio Workspace -->
+    <div class="workspace">
+      <div class="panel canvas-wrap">
+        <div class="ratio-row">
+          <button class="ratio-btn active" data-ratio="1:1">1:1 Post (Square)</button>
+          <button class="ratio-btn" data-ratio="9:16">9:16 Status / Reel</button>
+        </div>
+        <canvas id="posterCanvas" width="1080" height="1080"></canvas>
+        <div class="btn-row" style="width:100%;max-width:400px;">
+          <button class="btn btn-primary" id="downloadBtn">Download HD PNG</button>
+          <button class="btn btn-wa" id="whatsappBtn">Share WhatsApp</button>
+        </div>
+        <button class="btn btn-secondary" id="copyLinkBtn" style="max-width:400px;">Copy Interactive Surprise Link</button>
+        <div class="status-note" id="statusNote"></div>
+      </div>
+
+      <div class="panel" id="editorPanel">
+        <h2 id="editorHeading">Customize Personal Greeting</h2>
+
+        <div class="field">
+          <label for="langSelect">Language</label>
+          <select id="langSelect">
+            <option value="en">English</option>
+            <option value="hi">Hindi (हिन्दी)</option>
+          </select>
+        </div>
+
+        <!-- Personal Fields -->
+        <div id="personalFields">
+          <div class="field">
+            <label for="senderName">Your Name</label>
+            <input type="text" id="senderName" placeholder="e.g., Sanajit" />
+          </div>
+          <div class="field">
+            <label for="photoInput">Optional Photo (Circular Frame)</label>
+            <input type="file" id="photoInput" accept="image/*" />
+          </div>
+        </div>
+
+        <!-- Business Fields (Auto-Saved to localStorage) -->
+        <div id="businessFields" class="hidden">
+          <div class="field">
+            <label for="bizName">Business / Shop Name</label>
+            <input type="text" id="bizName" placeholder="e.g., Royal Jewellers or Tech Studio" />
+          </div>
+          <div class="field">
+            <label for="bizTagline">Tagline or Offer Line</label>
+            <input type="text" id="bizTagline" placeholder="e.g., Flat 20% Festive Discount" />
+          </div>
+          <div class="field">
+            <label for="bizPhone">Phone / WhatsApp Number</label>
+            <input type="text" id="bizPhone" placeholder="e.g., +91 98765 43210" />
+          </div>
+          <div class="field">
+            <label for="bizWeb">Website / Instagram Handle</label>
+            <input type="text" id="bizWeb" placeholder="e.g., @yourbrand or yoursite.com" />
+          </div>
+          <div class="field">
+            <label for="logoInput">Upload Business Logo (PNG/JPG)</label>
+            <input type="file" id="logoInput" accept="image/*" />
+          </div>
+        </div>
+
+        <div class="field">
+          <label for="customMsg">Greeting Message</label>
+          <textarea id="customMsg"></textarea>
+        </div>
+      </div>
+    </div>
+
+    <!-- Bottom Ad Slot -->
+    <div class="ad-slot" id="adBottomSlot">Ad Slot (Native Banner / Interstitial Trigger Ready)</div>
+  </div>
+
+  <!-- Mobile App Style Bottom Nav -->
+  <nav class="bottom-nav">
+    <button class="nav-item active" id="navStudio">Studio</button>
+    <button class="nav-item" id="navBrand">My Brand</button>
+    <button class="nav-item" id="navPro">Pro</button>
+  </nav>
+
+  <script src="./app.js"></script>
+</body>
+</html>
