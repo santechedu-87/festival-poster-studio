@@ -2,6 +2,7 @@
   {
     "id": "new-year-2027",
     "type": "festival",
+    "region": "global",
     "name": "Happy New Year 2027",
     "badge": "NEW YEAR 2027",
     "eventDate": "2027-01-01",
@@ -22,6 +23,7 @@
   {
     "id": "makar-sankranti-2027",
     "type": "festival",
+    "region": "india",
     "name": "Makar Sankranti & Pongal",
     "badge": "HARVEST FESTIVAL",
     "eventDate": "2027-01-15",
@@ -42,6 +44,7 @@
   {
     "id": "republic-day-2027",
     "type": "festival",
+    "region": "india",
     "name": "Republic Day 2027",
     "badge": "26 JANUARY",
     "eventDate": "2027-01-26",
@@ -60,8 +63,26 @@
     }
   },
   {
+    "id": "lunar-new-year-2027",
+    "type": "festival",
+    "region": "global",
+    "name": "Lunar New Year 2027",
+    "badge": "SPRING FESTIVAL",
+    "eventDate": "2027-02-06",
+    "colors": ["#7f1d1d", "#dc2626", "#f59e0b"],
+    "accent": "#fde047",
+    "emoji": "🏮",
+    "copy": {
+      "en": {
+        "personal": "Wishing you good fortune, harmony, and joyful reunions this Lunar New Year!",
+        "business": "Prosperity and success in the Year ahead! Warm Lunar New Year wishes from {{biz}}."
+      }
+    }
+  },
+  {
     "id": "vasant-panchami-2027",
     "type": "festival",
+    "region": "india",
     "name": "Vasant Panchami",
     "badge": "SARASWATI PUJA",
     "eventDate": "2027-02-11",
@@ -80,8 +101,26 @@
     }
   },
   {
+    "id": "valentines-day-2027",
+    "type": "festival",
+    "region": "global",
+    "name": "Happy Valentine's Day",
+    "badge": "14 FEBRUARY",
+    "eventDate": "2027-02-14",
+    "colors": ["#4c0519", "#be123c", "#f43f5e"],
+    "accent": "#fecdd3",
+    "emoji": "❤️",
+    "copy": {
+      "en": {
+        "personal": "Sending warmth, love, and smiles your way this Valentine's Day!",
+        "business": "Celebrating love and appreciation! Happy Valentine's Day from {{biz}}."
+      }
+    }
+  },
+  {
     "id": "maha-shivaratri-2027",
     "type": "festival",
+    "region": "india",
     "name": "Maha Shivaratri",
     "badge": "HAR HAR MAHADEV",
     "eventDate": "2027-03-06",
@@ -100,8 +139,26 @@
     }
   },
   {
+    "id": "womens-day-2027",
+    "type": "festival",
+    "region": "global",
+    "name": "International Women's Day",
+    "badge": "8 MARCH",
+    "eventDate": "2027-03-08",
+    "colors": ["#3b0764", "#7e22ce", "#ec4899"],
+    "accent": "#f5d0fe",
+    "emoji": "💐",
+    "copy": {
+      "en": {
+        "personal": "Celebrating strength, courage, and inspiration today and every day. Happy Women's Day!",
+        "business": "Saluting the women who lead, create, and inspire. Happy Women's Day from {{biz}}!"
+      }
+    }
+  },
+  {
     "id": "eid-ul-fitr-2027",
     "type": "festival",
+    "region": "global",
     "name": "Eid Mubarak 2027",
     "badge": "EID UL-FITR",
     "eventDate": "2027-03-10",
@@ -122,6 +179,7 @@
   {
     "id": "holi-2027",
     "type": "festival",
+    "region": "india",
     "name": "Happy Holi 2027",
     "badge": "FESTIVAL OF COLORS",
     "eventDate": "2027-03-22",
@@ -140,8 +198,26 @@
     }
   },
   {
+    "id": "easter-2027",
+    "type": "festival",
+    "region": "global",
+    "name": "Happy Easter 2027",
+    "badge": "EASTER SUNDAY",
+    "eventDate": "2027-03-28",
+    "colors": ["#1e3a8a", "#0284c7", "#34d399"],
+    "accent": "#fef08a",
+    "emoji": "🐣",
+    "copy": {
+      "en": {
+        "personal": "Wishing you renewal, hope, and bright spring joy this Easter Sunday!",
+        "business": "Warm spring greetings and Happy Easter from everyone at {{biz}}!"
+      }
+    }
+  },
+  {
     "id": "baisakhi-2027",
     "type": "festival",
+    "region": "india",
     "name": "Poila Boishakh & Baisakhi",
     "badge": "SOLAR NEW YEAR",
     "eventDate": "2027-04-14",
@@ -160,8 +236,26 @@
     }
   },
   {
+    "id": "mothers-day-2027",
+    "type": "festival",
+    "region": "global",
+    "name": "Happy Mother's Day",
+    "badge": "CELEBRATING MOMS",
+    "eventDate": "2027-05-09",
+    "colors": ["#881337", "#db2777", "#fb7185"],
+    "accent": "#fef08a",
+    "emoji": "🌷",
+    "copy": {
+      "en": {
+        "personal": "Thank you for your endless love, warmth, and strength. Happy Mother's Day!",
+        "business": "Honoring every mother's care and devotion. Happy Mother's Day from {{biz}}!"
+      }
+    }
+  },
+  {
     "id": "independence-day-2027",
     "type": "festival",
+    "region": "india",
     "name": "Independence Day",
     "badge": "15 AUGUST",
     "eventDate": "2027-08-15",
@@ -182,6 +276,7 @@
   {
     "id": "raksha-bandhan-2027",
     "type": "festival",
+    "region": "india",
     "name": "Raksha Bandhan",
     "badge": "BOND OF LOVE",
     "eventDate": "2027-08-17",
@@ -200,8 +295,30 @@
     }
   },
   {
+    "id": "ganesh-chaturthi-2027",
+    "type": "festival",
+    "region": "india",
+    "name": "Ganesh Chaturthi",
+    "badge": "GANPATI BAPPA MORYA",
+    "eventDate": "2027-09-04",
+    "colors": ["#7c2d12", "#c2410c", "#f59e0b"],
+    "accent": "#fef08a",
+    "emoji": "🙏",
+    "copy": {
+      "en": {
+        "personal": "May Lord Ganesha remove every obstacle and bless you with wisdom and joy!",
+        "business": "Ganpati Bappa Morya! Wishing auspicious beginnings from {{biz}}."
+      },
+      "hi": {
+        "personal": "गणपति बप्पा मोरया! गणेश चतुर्थी की हार्दिक शुभकामनाएँ!",
+        "business": "{{biz}} की ओर से गणेश चतुर्थी की मंगलमय शुभकामनाएँ!"
+      }
+    }
+  },
+  {
     "id": "dussehra-2027",
     "type": "festival",
+    "region": "india",
     "name": "Dussehra & Durga Puja",
     "badge": "VIJAYADASHAMI",
     "eventDate": "2027-10-09",
@@ -222,6 +339,7 @@
   {
     "id": "diwali-2027",
     "type": "festival",
+    "region": "india",
     "name": "Happy Diwali 2027",
     "badge": "FESTIVAL OF LIGHTS",
     "eventDate": "2027-10-29",
@@ -240,8 +358,43 @@
     }
   },
   {
+    "id": "halloween-2027",
+    "type": "festival",
+    "region": "global",
+    "name": "Happy Halloween",
+    "badge": "31 OCTOBER",
+    "eventDate": "2027-10-31",
+    "colors": ["#18181b", "#4c1d95", "#ea580c"],
+    "accent": "#fdba74",
+    "emoji": "🎃",
+    "copy": {
+      "en": {
+        "personal": "Wishing you a spooktacular night full of fun, treats, and laughter!",
+        "business": "No tricks, only great treats from {{biz}}! Happy Halloween!"
+      }
+    }
+  },
+  {
+    "id": "thanksgiving-2027",
+    "type": "festival",
+    "region": "global",
+    "name": "Happy Thanksgiving",
+    "badge": "GRATEFUL TOGETHER",
+    "eventDate": "2027-11-25",
+    "colors": ["#451a03", "#9a3412", "#ca8a04"],
+    "accent": "#fde047",
+    "emoji": "🍁",
+    "copy": {
+      "en": {
+        "personal": "Grateful for the moments, warmth, and people who make life bright. Happy Thanksgiving!",
+        "business": "Thank you for being a valued part of our journey. Happy Thanksgiving from {{biz}}!"
+      }
+    }
+  },
+  {
     "id": "christmas-2027",
     "type": "festival",
+    "region": "global",
     "name": "Merry Christmas",
     "badge": "25 DECEMBER",
     "eventDate": "2027-12-25",
@@ -262,61 +415,34 @@
   {
     "id": "evergreen-birthday",
     "type": "evergreen",
+    "region": "evergreen",
     "name": "Happy Birthday",
     "badge": "SPECIAL DAY",
     "eventDate": "evergreen",
     "colors": ["#1e1b4b", "#4f46e5", "#ec4899"],
     "accent": "#fde047",
-    "emoji": "🎂",
-    "copy": {
-      "en": {
-        "personal": "Wishing you a fantastic birthday filled with smiles, love, and success!",
-        "business": "Warm birthday wishes from {{biz}}! Have a wonderful year ahead!"
-      },
-      "hi": {
-        "personal": "जन्मदिन की ढेर सारी शुभकामनाएँ! आपका आने वाला साल खुशियों से भरा हो।",
-        "business": "{{biz}} की ओर से आपको जन्मदिन की हार्दिक शुभकामनाएँ!"
-      }
-    }
+    "emoji": "🎂"
   },
   {
     "id": "evergreen-morning",
     "type": "evergreen",
+    "region": "evergreen",
     "name": "Good Morning",
     "badge": "DAILY GREETING",
     "eventDate": "evergreen",
     "colors": ["#0c4a6e", "#0284c7", "#f59e0b"],
     "accent": "#fef08a",
-    "emoji": "☀️",
-    "copy": {
-      "en": {
-        "personal": "Every morning is a fresh start. Wishing you a calm and productive day!",
-        "business": "Good Morning! Start your day strong with {{biz}}."
-      },
-      "hi": {
-        "personal": "सुप्रभात! आपका आज का दिन खुशियों और सफलता से भरा रहे।",
-        "business": "सुप्रभात! {{biz}} की ओर से आपका दिन मंगलमय हो!"
-      }
-    }
+    "emoji": "☀️"
   },
   {
     "id": "evergreen-offer",
     "type": "evergreen",
+    "region": "evergreen",
     "name": "Special Sale / Offer",
     "badge": "LIMITED OFFER",
     "eventDate": "evergreen",
     "colors": ["#18181b", "#991b1b", "#f97316"],
     "accent": "#fde047",
-    "emoji": "🏷️",
-    "copy": {
-      "en": {
-        "personal": "Big news! Something special is live today. Check it out now!",
-        "business": "Exclusive Festive Offer at {{biz}}! Contact us today to grab the deal."
-      },
-      "hi": {
-        "personal": "आज कुछ खास है! अभी देखें और दोस्तों के साथ शेयर करें।",
-        "business": "{{biz}} पर धमाकेदार ऑफर! आज ही संपर्क करें और लाभ उठाएं।"
-      }
-    }
+    "emoji": "🏷️"
   }
 ]
