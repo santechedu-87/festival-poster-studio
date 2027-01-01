@@ -22,6 +22,12 @@ import {
   exportAnimatedVideo,
   playCelebrationSound
 } from "./utils/posterEngine";
+import {
+  LANGUAGES,
+  detectBrowserLang,
+  getLangMeta,
+  getLocalizedPosterText
+} from "./utils/i18n";
 
 const DEFAULT_BRAND = {
   name: "",
@@ -29,6 +35,13 @@ const DEFAULT_BRAND = {
   phone: "",
   web: ""
 };
+
+const REGIONS = [
+  { id: "all", label: "All Events" },
+  { id: "global", label: "Global" },
+  { id: "india", label: "India" },
+  { id: "evergreen", label: "Daily" }
+];
 
 function getTodayISO() {
   const now = new Date();
@@ -57,13 +70,15 @@ export default function App() {
   const editorRef = useRef(null);
 
   const [events, setEvents] = useState([]);
+  const [regionFilter, setRegionFilter] = useState("all");
   const [activeEvent, setActiveEvent] = useState(null);
   const [mode, setMode] = useState("personal");
-  const [lang, setLang] = useState("en");
+  const [lang, setLang] = useState(() => detectBrowserLang());
   const [ratio, setRatio] = useState("1:1");
   const [templateId, setTemplateId] = useState("royal");
   const [senderName, setSenderName] = useState("");
   const [customMsg, setCustomMsg] = useState("");
+  const [displayTitle, setDisplayTitle] = useState("");
   const [userPhoto, setUserPhoto] = useState(null);
   const [bizLogo, setBizLogo] = useState(null);
   const [brand, setBrand] = useState(() => {
@@ -83,7 +98,10 @@ export default function App() {
   const [countdown, setCountdown] = useState({ type: "evergreen" });
   const [installPrompt, setInstallPrompt] = useState(null);
 
-  // Capture PWA Install Prompt
+  const langMeta = getLangMeta(lang);
+  const globalLangs = LANGUAGES.filter((l) => l.group === "Global Languages");
+  const regionalLangs = LANGUAGES.filter((l) => l.group === "Indian Regional");
+
   useEffect(() => {
     const handler = (e) => {
       e.preventDefault();
@@ -93,7 +111,6 @@ export default function App() {
     return () => window.removeEventListener("beforeinstallprompt", handler);
   }, []);
 
-  // Load 2027 festival calendar + parse incoming surprise links
   useEffect(() => {
     fetch("/events.json")
       .then((res) => res.json())
@@ -110,7 +127,7 @@ export default function App() {
         const pMode = params.get("m");
         const pTpl = params.get("t");
 
-        const nextLang = pLang === "hi" ? "hi" : "en";
+        const validLang = LANGUAGES.some((l) => l.code === pLang) ? pLang : detectBrowserLang();
         const nextMode = pMode === "business" ? "business" : "personal";
 
         if (pEv) {
@@ -121,7 +138,7 @@ export default function App() {
           setTemplateId(pTpl);
         }
 
-        setLang(nextLang);
+        setLang(validLang);
         setMode(nextMode);
         setActiveEvent(chosen);
 
@@ -133,16 +150,17 @@ export default function App() {
           } else {
             setSenderName(pName);
           }
-          setSurpriseData({ sender: pName, eventName: chosen?.name || "Special Greeting" });
+          const localizedForSurprise = getLocalizedPosterText(chosen, validLang, nextMode, initialBizName);
+          setSurpriseData({ sender: pName, eventName: localizedForSurprise.title });
         }
 
-        const rawCopy = chosen?.copy?.[nextLang]?.[nextMode] || "";
-        setCustomMsg(rawCopy.replaceAll("{{biz}}", initialBizName));
+        const localized = getLocalizedPosterText(chosen, validLang, nextMode, initialBizName);
+        setDisplayTitle(localized.title);
+        setCustomMsg(localized.message);
       })
       .catch(() => setStatusNote("Unable to load events.json"));
   }, []);
 
-  // Persist Business Brand to localStorage
   useEffect(() => {
     try {
       localStorage.setItem("fps_brand_v1", JSON.stringify(brand));
@@ -151,7 +169,6 @@ export default function App() {
     }
   }, [brand]);
 
-  // Live Countdown Tick
   useEffect(() => {
     if (!activeEvent) return;
     const tick = () => setCountdown(getCountdownParts(activeEvent.eventDate));
@@ -160,18 +177,17 @@ export default function App() {
     return () => clearInterval(timer);
   }, [activeEvent]);
 
-  // Redraw Poster Canvas whenever inputs change
-  useEffect(() => {
-    const canvas = canvasRef.current;
-    if (!canvas || !activeEvent || videoProgress !== null) return;
-    const ctx = canvas.getContext("2d");
-    drawPosterFrame(ctx, canvas, {
+  function getPosterConfig() {
+    return {
       event: activeEvent,
       mode,
       ratio,
       templateId,
       senderName: senderName.trim() || "Your Name",
       customMsg,
+      displayTitle: displayTitle || activeEvent?.name,
+      wishesLabel: langMeta.warmWishes,
+      isRtl: langMeta.dir === "rtl",
       userPhoto,
       bizLogo,
       brand: {
@@ -181,29 +197,50 @@ export default function App() {
         web: brand.web.trim() || "yourbrand.in"
       },
       proUnlocked
-    });
-  }, [activeEvent, mode, ratio, templateId, senderName, customMsg, userPhoto, bizLogo, brand, proUnlocked, videoProgress]);
+    };
+  }
 
-  function syncDefaultCopy(ev, nextLang, nextMode, bizNameOverride) {
+  useEffect(() => {
+    const canvas = canvasRef.current;
+    if (!canvas || !activeEvent || videoProgress !== null) return;
+    const ctx = canvas.getContext("2d");
+    drawPosterFrame(ctx, canvas, getPosterConfig());
+  }, [
+    activeEvent,
+    mode,
+    ratio,
+    templateId,
+    senderName,
+    customMsg,
+    displayTitle,
+    lang,
+    userPhoto,
+    bizLogo,
+    brand,
+    proUnlocked,
+    videoProgress
+  ]);
+
+  function syncLocalized(ev, nextLang, nextMode, bizNameOverride) {
     if (!ev) return;
-    const bizLabel = (bizNameOverride ?? brand.name).trim() || "Your Business Name";
-    const raw = ev.copy?.[nextLang]?.[nextMode] || "";
-    setCustomMsg(raw.replaceAll("{{biz}}", bizLabel));
+    const localized = getLocalizedPosterText(ev, nextLang, nextMode, bizNameOverride ?? brand.name);
+    setDisplayTitle(localized.title);
+    setCustomMsg(localized.message);
   }
 
   function handleSelectEvent(ev) {
     setActiveEvent(ev);
-    syncDefaultCopy(ev, lang, mode);
+    syncLocalized(ev, lang, mode);
   }
 
   function handleModeChange(nextMode) {
     setMode(nextMode);
-    syncDefaultCopy(activeEvent, lang, nextMode);
+    syncLocalized(activeEvent, lang, nextMode);
   }
 
   function handleLangChange(nextLang) {
     setLang(nextLang);
-    syncDefaultCopy(activeEvent, nextLang, mode);
+    syncLocalized(activeEvent, nextLang, mode);
   }
 
   function handleImageUpload(e, setter) {
@@ -233,7 +270,7 @@ export default function App() {
     const canvas = canvasRef.current;
     if (!canvas || !activeEvent) return;
     const a = document.createElement("a");
-    a.download = `${activeEvent.id}-${mode}-${templateId}.png`;
+    a.download = `${activeEvent.id}-${lang}-${mode}.png`;
     a.href = canvas.toDataURL("image/png");
     a.click();
     setStatusNote("1080p HD PNG saved to your device!");
@@ -244,33 +281,14 @@ export default function App() {
     if (!canvas || !activeEvent) return;
     try {
       setVideoProgress(1);
-      setStatusNote("Rendering animated Status video on your device...");
-      const { blob, ext } = await exportAnimatedVideo(
-        canvas,
-        {
-          event: activeEvent,
-          mode,
-          ratio,
-          templateId,
-          senderName: senderName.trim() || "Your Name",
-          customMsg,
-          userPhoto,
-          bizLogo,
-          brand: {
-            name: brand.name.trim() || "Your Business Name",
-            tagline: brand.tagline.trim() || "Quality Products & Services",
-            phone: brand.phone.trim() || "+91 98765 43210",
-            web: brand.web.trim() || "yourbrand.in"
-          },
-          proUnlocked
-        },
-        6000,
-        (pct) => setVideoProgress(pct)
+      setStatusNote("Rendering animated Status video with audio...");
+      const { blob, ext } = await exportAnimatedVideo(canvas, getPosterConfig(), 6000, (pct) =>
+        setVideoProgress(pct)
       );
       const url = URL.createObjectURL(blob);
       const a = document.createElement("a");
       a.href = url;
-      a.download = `${activeEvent.id}-${mode}.${ext}`;
+      a.download = `${activeEvent.id}-${lang}-${mode}.${ext}`;
       a.click();
       setTimeout(() => URL.revokeObjectURL(url), 4000);
       setStatusNote(`Animated Status video (.${ext}) saved!`);
@@ -286,7 +304,7 @@ export default function App() {
     const link = buildShareUrl();
     const who = mode === "business" ? (brand.name.trim() || "Our Brand") : (senderName.trim() || "Your Friend");
     const msg = encodeURIComponent(
-      `${activeEvent.emoji} ${who} sent you a special ${activeEvent.name} greeting! Open here: ${link}`
+      `${activeEvent.emoji} ${who}: ${displayTitle || activeEvent.name}! Open here: ${link}`
     );
     window.open(`https://wa.me/?text=${msg}`, "_blank");
   }
@@ -312,6 +330,9 @@ export default function App() {
     playCelebrationSound();
     setSurpriseData(null);
   }
+
+  const visibleEvents =
+    regionFilter === "all" ? events : events.filter((e) => e.region === regionFilter);
 
   return (
     <div className="min-h-screen bg-slate-950 text-slate-50 pb-24">
@@ -357,13 +378,13 @@ export default function App() {
                 <Check className="h-4 w-4 text-emerald-400" /> Remove watermark on 1080p PNG & Video
               </li>
               <li className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-emerald-400" /> 100% Ad-free festival & business studio
+                <Check className="h-4 w-4 text-emerald-400" /> 100% Ad-free global & business studio
               </li>
               <li className="flex items-center gap-2">
                 <Check className="h-4 w-4 text-emerald-400" /> Unlimited Business Brand profiles
               </li>
               <li className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-emerald-400" /> Priority festive templates & regional fonts
+                <Check className="h-4 w-4 text-emerald-400" /> All 13 global & regional languages unlocked
               </li>
             </ul>
             <button
@@ -414,10 +435,10 @@ export default function App() {
               ? activeEvent.type === "festival"
                 ? `${activeEvent.badge} • ${activeEvent.eventDate}`
                 : `EVERGREEN • ${activeEvent.badge}`
-              : "AUTO-SWITCHING 2027 CALENDAR"}
+              : "AUTO-SWITCHING 2027 GLOBAL CALENDAR"}
           </span>
           <h1 className="mt-2 text-xl font-extrabold sm:text-2xl">
-            {activeEvent ? `${activeEvent.emoji} ${activeEvent.name}` : "Loading calendar..."}
+            {activeEvent ? `${activeEvent.emoji} ${displayTitle || activeEvent.name}` : "Loading calendar..."}
           </h1>
 
           <div className="mt-3 flex justify-center gap-2.5">
@@ -445,7 +466,7 @@ export default function App() {
                     ? "365-DAY TEMPLATE"
                     : "CELEBRATE NOW"}
                 </div>
-                <div className="text-xs text-slate-400">Ready to personalize & share</div>
+                <div className="text-xs text-slate-400">Ready in 13 global & regional languages</div>
               </div>
             )}
           </div>
@@ -478,9 +499,26 @@ export default function App() {
           </button>
         </div>
 
+        {/* Region Filter Tabs */}
+        <div className="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+          {REGIONS.map((reg) => (
+            <button
+              key={reg.id}
+              onClick={() => setRegionFilter(reg.id)}
+              className={`rounded-lg px-3 py-1.5 text-xs font-bold transition ${
+                regionFilter === reg.id
+                  ? "bg-slate-800 text-amber-300 ring-1 ring-amber-400/50"
+                  : "bg-slate-900/60 text-slate-400"
+              }`}
+            >
+              {reg.label}
+            </button>
+          ))}
+        </div>
+
         {/* Festival + Evergreen Strip */}
-        <div className="no-scrollbar mt-3 flex gap-2 overflow-x-auto pb-1">
-          {events.map((ev) => (
+        <div className="no-scrollbar mt-2 flex gap-2 overflow-x-auto pb-1">
+          {visibleEvents.map((ev) => (
             <button
               key={ev.id}
               onClick={() => handleSelectEvent(ev)}
@@ -499,7 +537,6 @@ export default function App() {
         <div className="mt-4 grid grid-cols-1 gap-4 md:grid-cols-2 md:items-start">
           {/* Left: Preview & Exports */}
           <div className="rounded-2xl border border-slate-800 bg-slate-900 p-4">
-            {/* Aspect Ratio Switcher */}
             <div className="mb-2.5 grid grid-cols-2 gap-2">
               {["1:1", "9:16"].map((r) => (
                 <button
@@ -516,7 +553,6 @@ export default function App() {
               ))}
             </div>
 
-            {/* 4 Poster Layout Templates */}
             <div className="no-scrollbar mb-3 flex items-center gap-1.5 overflow-x-auto">
               <Palette className="h-4 w-4 shrink-0 text-amber-400" />
               {TEMPLATES.map((t) => (
@@ -534,7 +570,6 @@ export default function App() {
               ))}
             </div>
 
-            {/* Poster Canvas */}
             <div className="flex justify-center">
               <canvas
                 ref={canvasRef}
@@ -542,7 +577,6 @@ export default function App() {
               />
             </div>
 
-            {/* Export & Share Actions */}
             <div className="mt-3.5 grid grid-cols-2 gap-2">
               <button
                 onClick={handleDownloadPng}
@@ -589,16 +623,41 @@ export default function App() {
             <div className="mt-3 space-y-3">
               <div>
                 <label className="mb-1 flex items-center gap-1.5 text-xs font-semibold text-slate-400">
-                  <Globe className="h-3.5 w-3.5" /> Language
+                  <Globe className="h-3.5 w-3.5" /> Language (Global & Regional)
                 </label>
                 <select
                   value={lang}
                   onChange={(e) => handleLangChange(e.target.value)}
                   className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100"
                 >
-                  <option value="en">English</option>
-                  <option value="hi">Hindi (हिन्दी)</option>
+                  <optgroup label="Global Languages">
+                    {globalLangs.map((l) => (
+                      <option key={l.code} value={l.code}>
+                        {l.label}
+                      </option>
+                    ))}
+                  </optgroup>
+                  <optgroup label="Indian Regional Languages">
+                    {regionalLangs.map((l) => (
+                      <option key={l.code} value={l.code}>
+                        {l.label}
+                      </option>
+                    ))}
+                  </optgroup>
                 </select>
+              </div>
+
+              <div>
+                <label className="mb-1 block text-xs font-semibold text-slate-400">
+                  Poster Headline (Editable)
+                </label>
+                <input
+                  type="text"
+                  dir={langMeta.dir}
+                  value={displayTitle}
+                  onChange={(e) => setDisplayTitle(e.target.value)}
+                  className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100"
+                />
               </div>
 
               {mode === "personal" ? (
@@ -607,6 +666,7 @@ export default function App() {
                     <label className="mb-1 block text-xs font-semibold text-slate-400">Your Name</label>
                     <input
                       type="text"
+                      dir={langMeta.dir}
                       value={senderName}
                       onChange={(e) => setSenderName(e.target.value)}
                       placeholder="e.g., Sanajit"
@@ -637,7 +697,7 @@ export default function App() {
                       onChange={(e) => {
                         const val = e.target.value;
                         setBrand((prev) => ({ ...prev, name: val }));
-                        syncDefaultCopy(activeEvent, lang, "business", val);
+                        syncLocalized(activeEvent, lang, "business", val);
                       }}
                       placeholder="e.g., Royal Jewellers or Tech Studio"
                       className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100"
@@ -699,6 +759,7 @@ export default function App() {
                 <label className="mb-1 block text-xs font-semibold text-slate-400">Greeting Message</label>
                 <textarea
                   rows={3}
+                  dir={langMeta.dir}
                   value={customMsg}
                   onChange={(e) => setCustomMsg(e.target.value)}
                   className="w-full rounded-xl border border-slate-700 bg-slate-950 px-3 py-2.5 text-sm text-slate-100"
