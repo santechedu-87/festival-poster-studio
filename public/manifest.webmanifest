@@ -1,0 +1,10 @@
+{
+  "name": "FestivalPoster Studio",
+  "short_name": "FestivalPoster",
+  "description": "Auto-switching 365-day festival wishes and business poster maker.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#0b1120",
+  "theme_color": "#f59e0b",
+  "orientation": "portrait"
+}
