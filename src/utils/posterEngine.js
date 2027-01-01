@@ -58,12 +58,25 @@ function drawStar(ctx, cx, cy, spikes, outerR, innerR, color) {
   ctx.fill();
 }
 
+function drawHeart(ctx, x, y, size, color) {
+  ctx.save();
+  ctx.translate(x, y);
+  ctx.beginPath();
+  ctx.moveTo(0, size * 0.35);
+  ctx.bezierCurveTo(size * 0.85, -size * 0.2, size * 0.85, -size * 0.85, 0, -size * 0.32);
+  ctx.bezierCurveTo(-size * 0.85, -size * 0.85, -size * 0.85, -size * 0.2, 0, size * 0.35);
+  ctx.closePath();
+  ctx.fillStyle = color;
+  ctx.fill();
+  ctx.restore();
+}
+
 function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
   const id = (eventId || "").toLowerCase();
   ctx.save();
   ctx.translate(cx, cy);
 
-  // Soft ambient halo behind every emblem
+  // Soft ambient halo
   const halo = ctx.createRadialGradient(0, 0, radius * 0.1, 0, 0, radius * 1.15);
   halo.addColorStop(0, "rgba(253, 224, 71, 0.28)");
   halo.addColorStop(0.6, "rgba(255, 255, 255, 0.08)");
@@ -73,14 +86,13 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
   ctx.arc(0, 0, radius * 1.15, 0, Math.PI * 2);
   ctx.fill();
 
-  if (id.includes("new-year")) {
-    // Multi-layered radiating golden firework burst
+  if (id.includes("new-year") && !id.includes("lunar")) {
     const pulse = 1 + Math.sin(timeSec * 3.5) * 0.06;
     ctx.scale(pulse, pulse);
     const rays = 16;
     for (let i = 0; i < rays; i++) {
       const ang = (i / rays) * Math.PI * 2 + timeSec * 0.25;
-      const len = i % 2 === 0 ? radius * 0.92 : radius * 0.64;
+      const len = i % 2 === 0 ? radius * 0.88 : radius * 0.6;
       ctx.strokeStyle = i % 3 === 0 ? "#fb7185" : i % 2 === 0 ? "#fde047" : "#38bdf8";
       ctx.lineWidth = i % 2 === 0 ? 7 : 5;
       ctx.lineCap = "round";
@@ -88,60 +100,164 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
       ctx.moveTo(Math.cos(ang) * radius * 0.18, Math.sin(ang) * radius * 0.18);
       ctx.lineTo(Math.cos(ang) * len, Math.sin(ang) * len);
       ctx.stroke();
-
       ctx.beginPath();
       ctx.fillStyle = "#ffffff";
-      ctx.arc(Math.cos(ang) * (len + 10), Math.sin(ang) * (len + 10), 4.5, 0, Math.PI * 2);
+      ctx.arc(Math.cos(ang) * (len + 9), Math.sin(ang) * (len + 9), 4.5, 0, Math.PI * 2);
       ctx.fill();
     }
     drawStar(ctx, 0, 0, 8, radius * 0.34, radius * 0.14, "#fef08a");
-    drawStar(ctx, -radius * 0.58, -radius * 0.52, 4, 18, 6, "#ffffff");
-    drawStar(ctx, radius * 0.62, -radius * 0.44, 4, 14, 5, "#fde047");
+  } else if (id.includes("lunar")) {
+    // Festive red & gold paper lantern
+    const sway = Math.sin(timeSec * 2.5) * 0.07;
+    ctx.rotate(sway);
+    ctx.fillStyle = "#facc15";
+    ctx.fillRect(-26, -radius * 0.72, 52, 16);
+    ctx.fillRect(-22, radius * 0.44, 44, 14);
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 4;
+    [-12, 0, 12].forEach((tx) => {
+      ctx.beginPath();
+      ctx.moveTo(tx, radius * 0.58);
+      ctx.lineTo(tx, radius * 0.92);
+      ctx.stroke();
+    });
+    ctx.beginPath();
+    ctx.ellipse(0, -radius * 0.12, radius * 0.62, radius * 0.52, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#dc2626";
+    ctx.fill();
+    ctx.strokeStyle = "#fde047";
+    ctx.lineWidth = 4;
+    ctx.stroke();
+    ctx.beginPath();
+    ctx.ellipse(0, -radius * 0.12, radius * 0.3, radius * 0.52, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (id.includes("valentine") || id.includes("mother")) {
+    // Glowing layered heart
+    const beat = 1 + Math.sin(timeSec * 4) * 0.06;
+    ctx.scale(beat, beat);
+    drawHeart(ctx, 0, radius * 0.28, radius * 1.15, "#fb7185");
+    drawHeart(ctx, 0, radius * 0.22, radius * 0.85, "#f43f5e");
+    drawStar(ctx, -radius * 0.45, -radius * 0.4, 4, 16, 6, "#fef08a");
+    drawStar(ctx, radius * 0.5, -radius * 0.28, 4, 13, 5, "#ffffff");
+  } else if (id.includes("women")) {
+    // Blossoming purple/pink lotus & Venus sparkle
+    ctx.save();
+    ctx.rotate(timeSec * 0.2);
+    for (let i = 0; i < 8; i++) {
+      ctx.save();
+      ctx.rotate((i / 8) * Math.PI * 2);
+      ctx.beginPath();
+      ctx.ellipse(0, -radius * 0.44, radius * 0.2, radius * 0.38, 0, 0, Math.PI * 2);
+      ctx.fillStyle = i % 2 === 0 ? "#f472b6" : "#c084fc";
+      ctx.globalAlpha = 0.9;
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.restore();
+    drawStar(ctx, 0, 0, 6, radius * 0.28, radius * 0.12, "#fef08a");
+  } else if (id.includes("easter")) {
+    // Decorated spring Easter egg
+    const wobble = Math.sin(timeSec * 2.6) * 0.06;
+    ctx.rotate(wobble);
+    ctx.save();
+    ctx.beginPath();
+    ctx.ellipse(0, 0, radius * 0.58, radius * 0.76, 0, 0, Math.PI * 2);
+    ctx.clip();
+    ctx.fillStyle = "#fef08a";
+    ctx.fillRect(-radius, -radius, radius * 2, radius * 2);
+    ctx.fillStyle = "#38bdf8";
+    ctx.fillRect(-radius, -26, radius * 2, 34);
+    ctx.fillStyle = "#f472b6";
+    ctx.fillRect(-radius, 28, radius * 2, 26);
+    ctx.restore();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 6;
+    ctx.beginPath();
+    ctx.ellipse(0, 0, radius * 0.58, radius * 0.76, 0, 0, Math.PI * 2);
+    ctx.stroke();
+  } else if (id.includes("halloween")) {
+    // Glowing pumpkin lantern
+    ctx.fillStyle = "#16a34a";
+    ctx.fillRect(-10, -radius * 0.78, 20, 26);
+    ctx.beginPath();
+    ctx.ellipse(0, 6, radius * 0.74, radius * 0.6, 0, 0, Math.PI * 2);
+    ctx.fillStyle = "#f97316";
+    ctx.fill();
+    ctx.strokeStyle = "#fb923c";
+    ctx.lineWidth = 5;
+    ctx.stroke();
+    // Glowing eyes & grin
+    ctx.fillStyle = "#fef08a";
+    ctx.beginPath();
+    ctx.moveTo(-36, -16);
+    ctx.lineTo(-14, -16);
+    ctx.lineTo(-25, -36);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.moveTo(14, -16);
+    ctx.lineTo(36, -16);
+    ctx.lineTo(25, -36);
+    ctx.closePath();
+    ctx.fill();
+    ctx.beginPath();
+    ctx.arc(0, 12, 36, 0.15 * Math.PI, 0.85 * Math.PI);
+    ctx.fill();
+  } else if (id.includes("thanksgiving")) {
+    // Golden autumn leaf burst
+    const sway = Math.sin(timeSec * 2.2) * 0.06;
+    ctx.rotate(sway);
+    for (let i = -2; i <= 2; i++) {
+      ctx.save();
+      ctx.rotate(i * 0.42);
+      ctx.beginPath();
+      ctx.ellipse(0, -radius * 0.34, radius * 0.18, radius * 0.44, 0, 0, Math.PI * 2);
+      ctx.fillStyle = Math.abs(i) === 1 ? "#f97316" : "#facc15";
+      ctx.fill();
+      ctx.restore();
+    }
+    ctx.strokeStyle = "#fef08a";
+    ctx.lineWidth = 7;
+    ctx.beginPath();
+    ctx.moveTo(0, 10);
+    ctx.lineTo(0, radius * 0.72);
+    ctx.stroke();
   } else if (id.includes("sankranti")) {
-    // Swaying festive kite (Patang) + rising harvest sun
     const sway = Math.sin(timeSec * 2.4) * 0.08;
     ctx.beginPath();
     ctx.fillStyle = "rgba(253, 224, 71, 0.35)";
     ctx.arc(radius * 0.35, -radius * 0.35, radius * 0.45, 0, Math.PI * 2);
     ctx.fill();
-
     ctx.rotate(sway - 0.18);
-    // Tail ribbon
     ctx.strokeStyle = "#fde047";
     ctx.lineWidth = 6;
     ctx.beginPath();
     ctx.moveTo(0, radius * 0.72);
-    ctx.quadraticCurveTo(radius * 0.28, radius * 0.92, -radius * 0.1, radius * 1.08);
+    ctx.quadraticCurveTo(radius * 0.28, radius * 0.92, -radius * 0.1, radius * 1.05);
     ctx.stroke();
-
-    // Diamond kite halves
     ctx.beginPath();
-    ctx.moveTo(0, -radius * 0.78);
+    ctx.moveTo(0, -radius * 0.76);
     ctx.lineTo(radius * 0.62, 0);
-    ctx.lineTo(0, radius * 0.78);
+    ctx.lineTo(0, radius * 0.76);
     ctx.closePath();
     ctx.fillStyle = "#f97316";
     ctx.fill();
-
     ctx.beginPath();
-    ctx.moveTo(0, -radius * 0.78);
+    ctx.moveTo(0, -radius * 0.76);
     ctx.lineTo(-radius * 0.62, 0);
-    ctx.lineTo(0, radius * 0.78);
+    ctx.lineTo(0, radius * 0.76);
     ctx.closePath();
     ctx.fillStyle = "#facc15";
     ctx.fill();
-
-    // Kite frame spars
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 4;
     ctx.beginPath();
-    ctx.moveTo(0, -radius * 0.78);
-    ctx.lineTo(0, radius * 0.78);
+    ctx.moveTo(0, -radius * 0.76);
+    ctx.lineTo(0, radius * 0.76);
     ctx.moveTo(-radius * 0.62, 0);
     ctx.quadraticCurveTo(0, -radius * 0.22, radius * 0.62, 0);
     ctx.stroke();
   } else if (id.includes("republic") || id.includes("independence")) {
-    // Tricolor circular emblem + rotating 24-spoke Ashoka Chakra
     const r = radius * 0.82;
     ctx.save();
     ctx.beginPath();
@@ -154,14 +270,11 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
     ctx.fillStyle = "#138808";
     ctx.fillRect(-r, r / 3, r * 2, (r * 2) / 3);
     ctx.restore();
-
     ctx.strokeStyle = "#ffffff";
     ctx.lineWidth = 6;
     ctx.beginPath();
     ctx.arc(0, 0, r, 0, Math.PI * 2);
     ctx.stroke();
-
-    // Ashoka Chakra
     ctx.save();
     ctx.rotate(timeSec * 0.5);
     const cr = r * 0.3;
@@ -179,32 +292,26 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
     }
     ctx.restore();
   } else if (id.includes("diwali")) {
-    // Ornate golden Diya lamp with flickering layered flame
     const flicker = Math.sin(timeSec * 9) * 5;
-    // Outer flame
     ctx.beginPath();
-    ctx.moveTo(0, -radius * 0.85 + flicker);
+    ctx.moveTo(0, -radius * 0.84 + flicker);
     ctx.bezierCurveTo(radius * 0.34, -radius * 0.35, radius * 0.28, radius * 0.08, 0, radius * 0.12);
-    ctx.bezierCurveTo(-radius * 0.28, radius * 0.08, -radius * 0.34, -radius * 0.35, 0, -radius * 0.85 + flicker);
-    const fGrad = ctx.createLinearGradient(0, -radius * 0.85, 0, radius * 0.12);
+    ctx.bezierCurveTo(-radius * 0.28, radius * 0.08, -radius * 0.34, -radius * 0.35, 0, -radius * 0.84 + flicker);
+    const fGrad = ctx.createLinearGradient(0, -radius * 0.84, 0, radius * 0.12);
     fGrad.addColorStop(0, "#fef08a");
     fGrad.addColorStop(0.6, "#f97316");
     fGrad.addColorStop(1, "#dc2626");
     ctx.fillStyle = fGrad;
     ctx.fill();
-
-    // Inner bright core
     ctx.beginPath();
-    ctx.moveTo(0, -radius * 0.45 + flicker * 0.5);
+    ctx.moveTo(0, -radius * 0.44 + flicker * 0.5);
     ctx.bezierCurveTo(radius * 0.14, -radius * 0.2, radius * 0.12, radius * 0.02, 0, radius * 0.04);
-    ctx.bezierCurveTo(-radius * 0.12, radius * 0.02, -radius * 0.14, -radius * 0.2, 0, -radius * 0.45 + flicker * 0.5);
+    ctx.bezierCurveTo(-radius * 0.12, radius * 0.02, -radius * 0.14, -radius * 0.2, 0, -radius * 0.44 + flicker * 0.5);
     ctx.fillStyle = "#ffffff";
     ctx.fill();
-
-    // Diya bowl
     ctx.beginPath();
     ctx.moveTo(-radius * 0.78, radius * 0.12);
-    ctx.quadraticCurveTo(0, radius * 0.92, radius * 0.78, radius * 0.12);
+    ctx.quadraticCurveTo(0, radius * 0.9, radius * 0.78, radius * 0.12);
     ctx.quadraticCurveTo(0, radius * 0.32, -radius * 0.78, radius * 0.12);
     ctx.fillStyle = "#d97706";
     ctx.fill();
@@ -212,13 +319,12 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
     ctx.lineWidth = 5;
     ctx.stroke();
   } else if (id.includes("holi")) {
-    // Playful multi-color gulal splashes
     const blobs = [
-      { x: -34, y: -22, r: 58, c: "#ec4899" },
-      { x: 38, y: -16, r: 54, c: "#facc15" },
-      { x: 0, y: 34, r: 56, c: "#22c55e" },
-      { x: -38, y: 30, r: 44, c: "#38bdf8" },
-      { x: 34, y: 32, r: 42, c: "#a855f7" }
+      { x: -34, y: -22, r: 56, c: "#ec4899" },
+      { x: 38, y: -16, r: 52, c: "#facc15" },
+      { x: 0, y: 34, r: 54, c: "#22c55e" },
+      { x: -38, y: 30, r: 42, c: "#38bdf8" },
+      { x: 34, y: 32, r: 40, c: "#a855f7" }
     ];
     blobs.forEach((b, idx) => {
       const s = 1 + Math.sin(timeSec * 3 + idx) * 0.07;
@@ -229,29 +335,17 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
       ctx.fill();
     });
     ctx.globalAlpha = 1;
-    drawStar(ctx, 0, 0, 6, 32, 13, "#ffffff");
+    drawStar(ctx, 0, 0, 6, 30, 12, "#ffffff");
   } else if (id.includes("eid")) {
-    // Golden crescent moon + stars
-    ctx.save();
-    ctx.fillStyle = "#fde047";
-    ctx.beginPath();
-    ctx.arc(-10, 0, radius * 0.72, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.globalCompositeOperation = "destination-out";
-    // Use overlay circle in theme tone instead of cutout so background stays intact
-    ctx.restore();
-
     ctx.fillStyle = "#fde047";
     ctx.beginPath();
     ctx.arc(-8, 0, radius * 0.68, 0.45, Math.PI * 2 - 0.45);
     ctx.arc(radius * 0.24, -radius * 0.06, radius * 0.56, Math.PI * 2 - 0.68, 0.68, true);
     ctx.closePath();
     ctx.fill();
-
     drawStar(ctx, radius * 0.42, -radius * 0.22, 5, 22, 9, "#ffffff");
     drawStar(ctx, radius * 0.2, radius * 0.34, 4, 14, 5, "#fef08a");
   } else if (id.includes("christmas")) {
-    // Layered evergreen tree + star topper
     const tiers = [
       { y: -radius * 0.55, w: radius * 0.42, h: radius * 0.45 },
       { y: -radius * 0.22, w: radius * 0.62, h: radius * 0.52 },
@@ -271,21 +365,8 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
     });
     ctx.fillStyle = "#92400e";
     ctx.fillRect(-16, radius * 0.7, 32, 28);
-    drawStar(ctx, 0, -radius * 0.64, 5, 26, 11, "#fde047");
-    [
-      [-24, 12, "#ef4444"],
-      [26, 26, "#fde047"],
-      [0, -14, "#38bdf8"],
-      [-34, 50, "#facc15"],
-      [32, 52, "#ef4444"]
-    ].forEach(([ox, oy, c]) => {
-      ctx.beginPath();
-      ctx.fillStyle = c;
-      ctx.arc(ox, oy, 8, 0, Math.PI * 2);
-      ctx.fill();
-    });
+    drawStar(ctx, 0, -radius * 0.64, 5, 24, 10, "#fde047");
   } else if (id.includes("birthday")) {
-    // Celebration tiered cake with glowing candles
     ctx.fillStyle = "#f472b6";
     drawRoundedRect(ctx, -radius * 0.68, radius * 0.08, radius * 1.36, radius * 0.62, 18);
     ctx.fill();
@@ -302,18 +383,16 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
       ctx.fill();
     });
   } else if (id.includes("morning")) {
-    // Radiant sunrise emblem
-    const rays = 12;
     ctx.save();
     ctx.rotate(timeSec * 0.25);
-    for (let i = 0; i < rays; i++) {
-      const a = (i / rays) * Math.PI * 2;
+    for (let i = 0; i < 12; i++) {
+      const a = (i / 12) * Math.PI * 2;
       ctx.strokeStyle = "#fde047";
       ctx.lineWidth = 7;
       ctx.lineCap = "round";
       ctx.beginPath();
       ctx.moveTo(Math.cos(a) * radius * 0.56, Math.sin(a) * radius * 0.56);
-      ctx.lineTo(Math.cos(a) * radius * 0.88, Math.sin(a) * radius * 0.88);
+      ctx.lineTo(Math.cos(a) * radius * 0.86, Math.sin(a) * radius * 0.86);
       ctx.stroke();
     }
     ctx.restore();
@@ -325,25 +404,22 @@ function drawVectorEmblem(ctx, eventId, cx, cy, radius, accent, timeSec) {
     ctx.lineWidth = 4;
     ctx.stroke();
   } else if (id.includes("offer")) {
-    // Bold starburst discount badge
     ctx.save();
     ctx.rotate(timeSec * 0.35);
-    drawStar(ctx, 0, 0, 12, radius * 0.86, radius * 0.66, "#facc15");
+    drawStar(ctx, 0, 0, 12, radius * 0.84, radius * 0.64, "#facc15");
     ctx.restore();
     ctx.fillStyle = "#0f172a";
-    ctx.font = "900 74px system-ui, sans-serif";
+    ctx.font = "900 72px system-ui, sans-serif";
     ctx.textAlign = "center";
     ctx.textBaseline = "middle";
     ctx.fillText("%", 0, 4);
     ctx.textBaseline = "alphabetic";
   } else {
-    // Ornate glowing festive lotus / mandala medallion (Vasant, Shivaratri, Rakhi, Dussehra, Baisakhi)
     ctx.save();
     ctx.rotate(timeSec * 0.2);
-    const petals = 12;
-    for (let i = 0; i < petals; i++) {
+    for (let i = 0; i < 12; i++) {
       ctx.save();
-      ctx.rotate((i / petals) * Math.PI * 2);
+      ctx.rotate((i / 12) * Math.PI * 2);
       ctx.beginPath();
       ctx.ellipse(0, -radius * 0.46, radius * 0.17, radius * 0.36, 0, 0, Math.PI * 2);
       ctx.fillStyle = i % 2 === 0 ? accent : "rgba(255, 255, 255, 0.85)";
@@ -373,6 +449,9 @@ export function drawPosterFrame(ctx, canvas, config, timeSec = 0) {
     templateId,
     senderName,
     customMsg,
+    displayTitle,
+    wishesLabel,
+    isRtl,
     userPhoto,
     bizLogo,
     brand,
@@ -389,11 +468,10 @@ export function drawPosterFrame(ctx, canvas, config, timeSec = 0) {
     canvas.height = H;
   }
 
-  // Smooth entrance animation only during video playback (timeSec > 0)
   const enterT = timeSec > 0 ? Math.min(1, timeSec / 0.55) : 1;
   const easeOut = 1 - Math.pow(1 - enterT, 3);
 
-  // 1. Background per template
+  // 1. Background
   if (templateId === "promo") {
     const grad = ctx.createLinearGradient(0, 0, W, H);
     grad.addColorStop(0, "#09090b");
@@ -422,7 +500,7 @@ export function drawPosterFrame(ctx, canvas, config, timeSec = 0) {
     ctx.fillRect(0, 0, W, H);
   }
 
-  // 2. Animated floating bokeh + twinkling festive stars/confetti
+  // 2. Bokeh + twinkling stars & confetti
   ctx.save();
   for (let i = 0; i < 20; i++) {
     const baseX = (i * 197 + 60) % W;
@@ -437,7 +515,6 @@ export function drawPosterFrame(ctx, canvas, config, timeSec = 0) {
     ctx.fill();
   }
 
-  // Crisp 4-point sparkles + festive confetti ribbons
   const confettiColors = ["#fde047", "#fb7185", "#38bdf8", "#34d399", "#ffffff"];
   for (let j = 0; j < 18; j++) {
     const sx = (j * 251 + 90) % W;
@@ -459,11 +536,11 @@ export function drawPosterFrame(ctx, canvas, config, timeSec = 0) {
   }
   ctx.restore();
 
-  // 3. Layout Frame / Glass Card
+  // 3. Layout Frame
   if (templateId === "glass") {
     ctx.save();
     ctx.fillStyle = "rgba(15, 23, 42, 0.42)";
-    drawRoundedRect(ctx, 64, isVertical ? 140 : 72, W - 128, isVertical ? H - 280 : H - 144, 42);
+    drawRoundedRect(ctx, 64, isVertical ? 140 : 68, W - 128, isVertical ? H - 280 : H - 136, 42);
     ctx.fill();
     ctx.strokeStyle = "rgba(255, 255, 255, 0.25)";
     ctx.lineWidth = 3;
@@ -485,22 +562,23 @@ export function drawPosterFrame(ctx, canvas, config, timeSec = 0) {
     ctx.stroke();
   }
 
-  // 4. Top Badge
-  const badgeY = isVertical ? 200 : 104;
+  // 4. Top Badge (extra spacing above vector centerpiece)
+  const badgeY = isVertical ? 190 : 84;
   ctx.fillStyle = "rgba(15, 23, 42, 0.65)";
-  drawRoundedRect(ctx, W / 2 - 230, badgeY, 460, 62, 31);
+  drawRoundedRect(ctx, W / 2 - 230, badgeY, 460, 58, 29);
   ctx.fill();
   ctx.strokeStyle = event.accent;
   ctx.lineWidth = 2;
   ctx.stroke();
+  ctx.direction = "ltr";
   ctx.fillStyle = event.accent;
-  ctx.font = "700 26px system-ui, -apple-system, sans-serif";
+  ctx.font = "700 25px system-ui, -apple-system, sans-serif";
   ctx.textAlign = "center";
-  ctx.fillText(event.badge, W / 2, badgeY + 40);
+  ctx.fillText(event.badge, W / 2, badgeY + 38);
 
-  // 5. Centerpiece (Uploaded User Photo OR Custom Vector Festival Art)
+  // 5. Centerpiece (Photo OR Vector Art)
   const isSpotlight = templateId === "spotlight";
-  const circleR = isSpotlight ? 168 : 124;
+  const circleR = isSpotlight ? 160 : 118;
   const mediaY = isVertical ? (isSpotlight ? 500 : 470) : (isSpotlight ? 320 : 292);
 
   if (mode === "personal" && userPhoto) {
@@ -514,7 +592,6 @@ export function drawPosterFrame(ctx, canvas, config, timeSec = 0) {
     const dh = userPhoto.height * scale;
     ctx.drawImage(userPhoto, W / 2 - dw / 2, mediaY - dh / 2, dw, dh);
     ctx.restore();
-
     ctx.beginPath();
     ctx.arc(W / 2, mediaY, circleR + 5, 0, Math.PI * 2);
     ctx.strokeStyle = event.accent;
@@ -524,21 +601,21 @@ export function drawPosterFrame(ctx, canvas, config, timeSec = 0) {
     drawVectorEmblem(ctx, event.id, W / 2, mediaY, circleR * (0.9 + 0.1 * easeOut), event.accent, timeSec);
   }
 
-  // 6. Main Event Title
+  // 6 & 7. Localized Title & Message (supports RTL for Arabic)
   ctx.save();
+  ctx.direction = isRtl ? "rtl" : "ltr";
   ctx.globalAlpha = easeOut;
-  const slideOffset = (1 - easeOut) * 28;
+  const slideOffset = (1 - easeOut) * 26;
   ctx.fillStyle = "#ffffff";
   ctx.shadowColor = "rgba(0, 0, 0, 0.35)";
   ctx.shadowBlur = 12;
-  ctx.font = "800 70px system-ui, -apple-system, sans-serif";
+  ctx.font = "800 66px system-ui, -apple-system, sans-serif";
   const titleY = (isVertical ? 765 : (isSpotlight ? 545 : 495)) + slideOffset;
-  wrapText(ctx, event.name, W / 2, titleY, W - 180, 82, 2);
+  wrapText(ctx, displayTitle || event.name, W / 2, titleY, W - 180, 78, 2);
 
-  // 7. Message Copy
   ctx.shadowBlur = 6;
   ctx.fillStyle = "rgba(248, 250, 252, 0.96)";
-  ctx.font = "500 36px system-ui, -apple-system, sans-serif";
+  ctx.font = "500 35px system-ui, -apple-system, sans-serif";
   const msgY = (isVertical ? 965 : (isSpotlight ? 660 : 625)) + slideOffset;
   wrapText(ctx, customMsg, W / 2, msgY, W - 200, 52, 4);
   ctx.restore();
@@ -553,13 +630,16 @@ export function drawPosterFrame(ctx, canvas, config, timeSec = 0) {
     ctx.lineWidth = 3;
     ctx.stroke();
 
+    ctx.save();
+    ctx.direction = isRtl ? "rtl" : "ltr";
     ctx.fillStyle = event.accent;
     ctx.font = "700 22px system-ui, sans-serif";
-    ctx.fillText("WARM WISHES FROM", W / 2, pillY + 40);
+    ctx.fillText(wishesLabel || "WARM WISHES FROM", W / 2, pillY + 40);
 
     ctx.fillStyle = "#ffffff";
     ctx.font = "800 42px system-ui, sans-serif";
     ctx.fillText((senderName || "Your Name").slice(0, 28), W / 2, pillY + 90);
+    ctx.restore();
   } else {
     const barH = 210;
     const barY = H - barH - (isVertical ? 115 : 70);
@@ -586,6 +666,7 @@ export function drawPosterFrame(ctx, canvas, config, timeSec = 0) {
     }
 
     const darkText = templateId === "promo";
+    ctx.direction = "ltr";
     ctx.textAlign = "left";
     ctx.fillStyle = darkText ? "#0f172a" : event.accent;
     ctx.font = "800 40px system-ui, sans-serif";
@@ -602,9 +683,10 @@ export function drawPosterFrame(ctx, canvas, config, timeSec = 0) {
     ctx.textAlign = "center";
   }
 
-  // 9. High-contrast free-tier watermark pill
+  // 9. High-contrast watermark pill
   if (!proUnlocked) {
     ctx.save();
+    ctx.direction = "ltr";
     const wmText = "Made with FestivalPoster Studio";
     ctx.font = "600 21px system-ui, sans-serif";
     const tw = ctx.measureText(wmText).width;
@@ -633,14 +715,11 @@ function createFestiveAudioTrack(durationMs) {
     if (!AudioCtx) return null;
     const audioCtx = new AudioCtx();
     const dest = audioCtx.createMediaStreamDestination();
-
-    // Cheerful pentatonic festive melody looped across the clip
     const melody = [523.25, 659.25, 783.99, 880.0, 1046.5, 880.0, 783.99, 659.25];
     const stepSec = 0.34;
     const totalSec = durationMs / 1000;
     const now = audioCtx.currentTime + 0.05;
 
-    // Soft warm chord pad
     [261.63, 329.63, 392.0].forEach((freq) => {
       const pad = audioCtx.createOscillator();
       const padGain = audioCtx.createGain();
@@ -656,7 +735,6 @@ function createFestiveAudioTrack(durationMs) {
       pad.stop(now + totalSec + 0.05);
     });
 
-    // Bell-like melody notes
     for (let t = 0, idx = 0; t < totalSec - 0.15; t += stepSec, idx++) {
       const osc = audioCtx.createOscillator();
       const gain = audioCtx.createGain();
@@ -715,7 +793,6 @@ export async function exportAnimatedVideo(canvas, config, durationMs = 6000, onP
     }
   }
 
-  // Fallback to video-only if browser rejects combined audio stream
   if (!recorder) {
     chosen = candidatesVideoOnly.find((c) => MediaRecorder.isTypeSupported(c.mime)) || chosen;
     recorder = chosen.mime
@@ -784,6 +861,6 @@ export function playCelebrationSound() {
       osc.stop(ctx.currentTime + idx * 0.11 + 0.38);
     });
   } catch {
-    // Ignore autoplay audio restrictions
+    // Ignore autoplay restrictions
   }
 }
