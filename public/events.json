@@ -1,0 +1,322 @@
+[
+  {
+    "id": "new-year-2027",
+    "type": "festival",
+    "name": "Happy New Year 2027",
+    "badge": "NEW YEAR 2027",
+    "eventDate": "2027-01-01",
+    "colors": ["#0f172a", "#312e81", "#f59e0b"],
+    "accent": "#fbbf24",
+    "emoji": "🎆",
+    "copy": {
+      "en": {
+        "personal": "Wishing you a year full of health, joy, and big milestones in 2027!",
+        "business": "Thank you for trusting {{biz}}. Wishing you a prosperous New Year 2027!"
+      },
+      "hi": {
+        "personal": "आपको और आपके परिवार को नव वर्ष 2027 की हार्दिक शुभकामनाएँ!",
+        "business": "{{biz}} की ओर से आपको नव वर्ष 2027 की ढेर सारी शुभकामनाएँ!"
+      }
+    }
+  },
+  {
+    "id": "makar-sankranti-2027",
+    "type": "festival",
+    "name": "Makar Sankranti & Pongal",
+    "badge": "HARVEST FESTIVAL",
+    "eventDate": "2027-01-15",
+    "colors": ["#7c2d12", "#ea580c", "#fbbf24"],
+    "accent": "#fde047",
+    "emoji": "🪁",
+    "copy": {
+      "en": {
+        "personal": "May your dreams soar as high as the kites this Makar Sankranti & Pongal!",
+        "business": "Warm harvest greetings from {{biz}}. Celebrating growth and sweet beginnings!"
+      },
+      "hi": {
+        "personal": "तिल-गुड़ की मिठास और खुशियों की पतंग के साथ मकर संक्रांति की शुभकामनाएँ!",
+        "business": "{{biz}} की ओर से मकर संक्रांति एवं पोंगल की हार्दिक शुभकामनाएँ!"
+      }
+    }
+  },
+  {
+    "id": "republic-day-2027",
+    "type": "festival",
+    "name": "Republic Day 2027",
+    "badge": "26 JANUARY",
+    "eventDate": "2027-01-26",
+    "colors": ["#0f172a", "#1e3a8a", "#15803d"],
+    "accent": "#ff9933",
+    "emoji": "🇮🇳",
+    "copy": {
+      "en": {
+        "personal": "Saluting the spirit of unity, freedom, and progress. Happy Republic Day!",
+        "business": "Proud to serve India. Happy 78th Republic Day from {{biz}}!"
+      },
+      "hi": {
+        "personal": "आइए गर्व से मनाएं 78वां गणतंत्र दिवस। जय हिंद, जय भारत!",
+        "business": "{{biz}} की ओर से सभी देशवासियों को गणतंत्र दिवस की हार्दिक शुभकामनाएँ!"
+      }
+    }
+  },
+  {
+    "id": "vasant-panchami-2027",
+    "type": "festival",
+    "name": "Vasant Panchami",
+    "badge": "SARASWATI PUJA",
+    "eventDate": "2027-02-11",
+    "colors": ["#713f12", "#ca8a04", "#facc15"],
+    "accent": "#fef08a",
+    "emoji": "🌼",
+    "copy": {
+      "en": {
+        "personal": "May Goddess Saraswati bless you with wisdom, creativity, and success.",
+        "business": "Wishing wisdom, light, and new beginnings this Vasant Panchami from {{biz}}."
+      },
+      "hi": {
+        "personal": "माँ सरस्वती आपको विद्या, बुद्धि और सफलता का आशीर्वाद दें। बसंत पंचमी की शुभकामनाएँ!",
+        "business": "{{biz}} की ओर से बसंत पंचमी एवं सरस्वती पूजा की मंगलमय शुभकामनाएँ!"
+      }
+    }
+  },
+  {
+    "id": "maha-shivaratri-2027",
+    "type": "festival",
+    "name": "Maha Shivaratri",
+    "badge": "HAR HAR MAHADEV",
+    "eventDate": "2027-03-06",
+    "colors": ["#09090b", "#312e81", "#6d28d9"],
+    "accent": "#c4b5fd",
+    "emoji": "🔱",
+    "copy": {
+      "en": {
+        "personal": "May Lord Shiva shower peace, strength, and blessings on your home.",
+        "business": "Wishing peace and strength to you and your family. Happy Maha Shivaratri from {{biz}}!"
+      },
+      "hi": {
+        "personal": "भोलेनाथ की कृपा आप पर सदा बनी रहे। महाशिवरात्रि की हार्दिक शुभकामनाएँ!",
+        "business": "{{biz}} की ओर से महाशिवरात्रि की हार्दिक शुभकामनाएँ! हर हर महादेव!"
+      }
+    }
+  },
+  {
+    "id": "eid-ul-fitr-2027",
+    "type": "festival",
+    "name": "Eid Mubarak 2027",
+    "badge": "EID UL-FITR",
+    "eventDate": "2027-03-10",
+    "colors": ["#064e3b", "#047857", "#d97706"],
+    "accent": "#fcd34d",
+    "emoji": "🌙",
+    "copy": {
+      "en": {
+        "personal": "Eid Mubarak! May this blessed day bring peace, warmth, and abundance.",
+        "business": "Eid Mubarak from {{biz}}! Wishing joy and prosperity to you and your loved ones."
+      },
+      "hi": {
+        "personal": "ईद मुबारक! यह पावन त्योहार आपके जीवन में खुशियाँ और सुख-शांति लाए।",
+        "business": "{{biz}} की ओर से आप सभी को ईद की दिली मुबारकबाद!"
+      }
+    }
+  },
+  {
+    "id": "holi-2027",
+    "type": "festival",
+    "name": "Happy Holi 2027",
+    "badge": "FESTIVAL OF COLORS",
+    "eventDate": "2027-03-22",
+    "colors": ["#831843", "#db2777", "#f59e0b"],
+    "accent": "#fde047",
+    "emoji": "🎨",
+    "copy": {
+      "en": {
+        "personal": "May your life be splashed with bright colors of happiness and love. Happy Holi!",
+        "business": "Adding colors of trust and quality to your life. Happy Holi from {{biz}}!"
+      },
+      "hi": {
+        "personal": "रंगों के इस पावन पर्व पर आपके जीवन में खुशियों के हर रंग भर जाएं। हैप्पी होली!",
+        "business": "{{biz}} की ओर से रंगों के त्योहार होली की हार्दिक शुभकामनाएँ!"
+      }
+    }
+  },
+  {
+    "id": "baisakhi-2027",
+    "type": "festival",
+    "name": "Poila Boishakh & Baisakhi",
+    "badge": "SOLAR NEW YEAR",
+    "eventDate": "2027-04-14",
+    "colors": ["#7f1d1d", "#dc2626", "#f59e0b"],
+    "accent": "#fde047",
+    "emoji": "🌾",
+    "copy": {
+      "en": {
+        "personal": "Wishing you abundant harvest, joy, and fresh energy this New Year!",
+        "business": "Subho Noboborsho & Happy Baisakhi! Warm wishes from {{biz}}."
+      },
+      "hi": {
+        "personal": "बैसाखी और नव वर्ष की हार्दिक शुभकामनाएँ! नया साल खुशियाँ लेकर आए।",
+        "business": "{{biz}} की ओर से बैसाखी एवं नव वर्ष की ढेरों शुभकामनाएँ!"
+      }
+    }
+  },
+  {
+    "id": "independence-day-2027",
+    "type": "festival",
+    "name": "Independence Day",
+    "badge": "15 AUGUST",
+    "eventDate": "2027-08-15",
+    "colors": ["#1e3a8a", "#0f172a", "#15803d"],
+    "accent": "#ff9933",
+    "emoji": "🇮🇳",
+    "copy": {
+      "en": {
+        "personal": "Celebrating freedom, pride, and a brighter tomorrow. Happy Independence Day!",
+        "business": "Celebrating the spirit of a proud nation. Happy Independence Day from {{biz}}!"
+      },
+      "hi": {
+        "personal": "स्वतंत्रता दिवस की हार्दिक शुभकामनाएँ! वंदे मातरम्!",
+        "business": "{{biz}} की ओर से स्वतंत्रता दिवस की हार्दिक शुभकामनाएँ!"
+      }
+    }
+  },
+  {
+    "id": "raksha-bandhan-2027",
+    "type": "festival",
+    "name": "Raksha Bandhan",
+    "badge": "BOND OF LOVE",
+    "eventDate": "2027-08-17",
+    "colors": ["#581c87", "#9333ea", "#ec4899"],
+    "accent": "#fbcfe8",
+    "emoji": "🧵",
+    "copy": {
+      "en": {
+        "personal": "Celebrating a lifelong bond of care, laughter, and protection. Happy Rakhi!",
+        "business": "Celebrating bonds built on trust. Happy Raksha Bandhan from {{biz}}!"
+      },
+      "hi": {
+        "personal": "भाई-बहन के अटूट प्रेम के पर्व रक्षाबंधन की हार्दिक शुभकामनाएँ!",
+        "business": "{{biz}} की ओर से रक्षाबंधन के पावन पर्व की शुभकामनाएँ!"
+      }
+    }
+  },
+  {
+    "id": "dussehra-2027",
+    "type": "festival",
+    "name": "Dussehra & Durga Puja",
+    "badge": "VIJAYADASHAMI",
+    "eventDate": "2027-10-09",
+    "colors": ["#7f1d1d", "#b91c1c", "#d97706"],
+    "accent": "#fde047",
+    "emoji": "🏹",
+    "copy": {
+      "en": {
+        "personal": "May truth and goodness always triumph in your life. Happy Dussehra!",
+        "business": "Wishing victory, growth, and prosperity this Vijayadashami from {{biz}}!"
+      },
+      "hi": {
+        "personal": "बुराई पर अच्छाई की जीत के महापर्व दशहरा की हार्दिक शुभकामनाएँ!",
+        "business": "{{biz}} की ओर से विजयादशमी एवं दशहरा की हार्दिक शुभकामनाएँ!"
+      }
+    }
+  },
+  {
+    "id": "diwali-2027",
+    "type": "festival",
+    "name": "Happy Diwali 2027",
+    "badge": "FESTIVAL OF LIGHTS",
+    "eventDate": "2027-10-29",
+    "colors": ["#451a03", "#9a3412", "#d97706"],
+    "accent": "#fef08a",
+    "emoji": "🪔",
+    "copy": {
+      "en": {
+        "personal": "May thousands of lamps brighten your path with wealth, health, and joy. Happy Diwali!",
+        "business": "Wishing your home and business endless light and prosperity. Happy Diwali from {{biz}}!"
+      },
+      "hi": {
+        "personal": "दीपों का यह त्योहार आपके जीवन में सुख, समृद्धि और उजाला लाए। शुभ दीपावली!",
+        "business": "{{biz}} की ओर से आपको और आपके परिवार को दीपावली की हार्दिक शुभकामनाएँ!"
+      }
+    }
+  },
+  {
+    "id": "christmas-2027",
+    "type": "festival",
+    "name": "Merry Christmas",
+    "badge": "25 DECEMBER",
+    "eventDate": "2027-12-25",
+    "colors": ["#14532d", "#991b1b", "#1e293b"],
+    "accent": "#fde047",
+    "emoji": "🎄",
+    "copy": {
+      "en": {
+        "personal": "Wishing you warmth, peace, and joyful moments this Christmas season!",
+        "business": "Season's Greetings and Merry Christmas from the entire team at {{biz}}!"
+      },
+      "hi": {
+        "personal": "क्रिसमस का यह त्योहार आपके जीवन में खुशियाँ और शांति लेकर आए। मैरी क्रिसमस!",
+        "business": "{{biz}} की ओर से आप सभी को मैरी क्रिसमस की हार्दिक शुभकामनाएँ!"
+      }
+    }
+  },
+  {
+    "id": "evergreen-birthday",
+    "type": "evergreen",
+    "name": "Happy Birthday",
+    "badge": "SPECIAL DAY",
+    "eventDate": "evergreen",
+    "colors": ["#1e1b4b", "#4f46e5", "#ec4899"],
+    "accent": "#fde047",
+    "emoji": "🎂",
+    "copy": {
+      "en": {
+        "personal": "Wishing you a fantastic birthday filled with smiles, love, and success!",
+        "business": "Warm birthday wishes from {{biz}}! Have a wonderful year ahead!"
+      },
+      "hi": {
+        "personal": "जन्मदिन की ढेर सारी शुभकामनाएँ! आपका आने वाला साल खुशियों से भरा हो।",
+        "business": "{{biz}} की ओर से आपको जन्मदिन की हार्दिक शुभकामनाएँ!"
+      }
+    }
+  },
+  {
+    "id": "evergreen-morning",
+    "type": "evergreen",
+    "name": "Good Morning",
+    "badge": "DAILY GREETING",
+    "eventDate": "evergreen",
+    "colors": ["#0c4a6e", "#0284c7", "#f59e0b"],
+    "accent": "#fef08a",
+    "emoji": "☀️",
+    "copy": {
+      "en": {
+        "personal": "Every morning is a fresh start. Wishing you a calm and productive day!",
+        "business": "Good Morning! Start your day strong with {{biz}}."
+      },
+      "hi": {
+        "personal": "सुप्रभात! आपका आज का दिन खुशियों और सफलता से भरा रहे।",
+        "business": "सुप्रभात! {{biz}} की ओर से आपका दिन मंगलमय हो!"
+      }
+    }
+  },
+  {
+    "id": "evergreen-offer",
+    "type": "evergreen",
+    "name": "Special Sale / Offer",
+    "badge": "LIMITED OFFER",
+    "eventDate": "evergreen",
+    "colors": ["#18181b", "#991b1b", "#f97316"],
+    "accent": "#fde047",
+    "emoji": "🏷️",
+    "copy": {
+      "en": {
+        "personal": "Big news! Something special is live today. Check it out now!",
+        "business": "Exclusive Festive Offer at {{biz}}! Contact us today to grab the deal."
+      },
+      "hi": {
+        "personal": "आज कुछ खास है! अभी देखें और दोस्तों के साथ शेयर करें।",
+        "business": "{{biz}} पर धमाकेदार ऑफर! आज ही संपर्क करें और लाभ उठाएं।"
+      }
+    }
+  }
+]
