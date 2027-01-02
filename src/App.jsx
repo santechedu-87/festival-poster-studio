@@ -4,11 +4,14 @@ import {
   Check,
   Crown,
   Download,
+  ExternalLink,
   Gift,
   Globe,
+  KeyRound,
   Link2,
   Palette,
   Share2,
+  ShieldCheck,
   Smartphone,
   Sparkles,
   Upload,
@@ -28,6 +31,7 @@ import {
   getLangMeta,
   getLocalizedPosterText
 } from "./utils/i18n";
+import { MONETIZATION } from "./config/monetization";
 
 const DEFAULT_BRAND = {
   name: "",
@@ -42,6 +46,22 @@ const REGIONS = [
   { id: "india", label: "India" },
   { id: "evergreen", label: "Daily" }
 ];
+
+const PRO_STORAGE_KEY = "fps_pro_state_v1";
+
+function loadProState() {
+  try {
+    const parsed = JSON.parse(localStorage.getItem(PRO_STORAGE_KEY));
+    if (!parsed || !parsed.active) return { active: false, type: null, expiresAt: null };
+    if (parsed.expiresAt && parsed.expiresAt <= Date.now()) {
+      localStorage.removeItem(PRO_STORAGE_KEY);
+      return { active: false, type: null, expiresAt: null };
+    }
+    return parsed;
+  } catch {
+    return { active: false, type: null, expiresAt: null };
+  }
+}
 
 function getTodayISO() {
   const now = new Date();
@@ -63,6 +83,69 @@ function getCountdownParts(eventDate) {
     mins: Math.floor((diff / (1000 * 60)) % 60),
     secs: Math.floor((diff / 1000) % 60)
   };
+}
+
+function AdSlot({ placement, isPro, onOpenPro }) {
+  const adRef = useRef(null);
+
+  useEffect(() => {
+    if (isPro) return;
+    if (MONETIZATION.adMode === "adsense" && MONETIZATION.adsenseClient && MONETIZATION.adsenseSlots[placement]) {
+      try {
+        (window.adsbygoogle = window.adsbygoogle || []).push({});
+      } catch {
+        // Ignore if AdSense script is not loaded yet
+      }
+    }
+  }, [isPro, placement]);
+
+  if (isPro) return null;
+
+  if (MONETIZATION.adMode === "adsense" && MONETIZATION.adsenseClient && MONETIZATION.adsenseSlots[placement]) {
+    return (
+      <div className="my-3.5 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/40 p-2 text-center">
+        <ins
+          ref={adRef}
+          className="adsbygoogle block"
+          style={{ display: "block" }}
+          data-ad-client={MONETIZATION.adsenseClient}
+          data-ad-slot={MONETIZATION.adsenseSlots[placement]}
+          data-ad-format="auto"
+          data-full-width-responsive="true"
+        />
+      </div>
+    );
+  }
+
+  const customHtml = placement === "top" ? MONETIZATION.customBanners.topHtml : MONETIZATION.customBanners.bottomHtml;
+  if (MONETIZATION.adMode === "custom" && customHtml) {
+    return (
+      <div
+        className="my-3.5 overflow-hidden rounded-xl border border-slate-800 bg-slate-900/40 p-2 text-center"
+        dangerouslySetInnerHTML={{ __html: customHtml }}
+      />
+    );
+  }
+
+  return (
+    <button
+      type="button"
+      onClick={onOpenPro}
+      className="my-3.5 flex w-full items-center justify-between gap-3 rounded-xl border border-amber-500/25 bg-gradient-to-r from-slate-900 via-slate-900 to-amber-950/30 px-3.5 py-2.5 text-left transition hover:border-amber-400/50"
+    >
+      <div className="flex items-center gap-2.5">
+        <Crown className="h-4 w-4 shrink-0 text-amber-400" />
+        <span className="text-xs font-medium text-slate-200">
+          {placement === "top"
+            ? "Remove poster watermark & unlock ad-free HD exports"
+            : "Create clean branded business posters all year with Pro"}
+        </span>
+      </div>
+      <span className="shrink-0 rounded-full bg-amber-500/20 px-2.5 py-1 text-[11px] font-bold text-amber-300">
+        Unlock Pro
+      </span>
+    </button>
+  );
 }
 
 export default function App() {
@@ -90,14 +173,20 @@ export default function App() {
     }
   });
 
-  const [proUnlocked, setProUnlocked] = useState(false);
+  const [proState, setProState] = useState(() => loadProState());
+  const [proKeyInput, setProKeyInput] = useState("");
+  const [proError, setProError] = useState("");
   const [showProModal, setShowProModal] = useState(false);
+  const [legalModal, setLegalModal] = useState(null);
   const [surpriseData, setSurpriseData] = useState(null);
   const [statusNote, setStatusNote] = useState("");
   const [videoProgress, setVideoProgress] = useState(null);
   const [countdown, setCountdown] = useState({ type: "evergreen" });
   const [installPrompt, setInstallPrompt] = useState(null);
 
+  const proUnlocked = Boolean(
+    proState.active && (!proState.expiresAt || proState.expiresAt > Date.now())
+  );
   const langMeta = getLangMeta(lang);
   const globalLangs = LANGUAGES.filter((l) => l.group === "Global Languages");
   const regionalLangs = LANGUAGES.filter((l) => l.group === "Indian Regional");
@@ -176,6 +265,53 @@ export default function App() {
     const timer = setInterval(tick, 1000);
     return () => clearInterval(timer);
   }, [activeEvent]);
+
+  function saveProState(nextState) {
+    setProState(nextState);
+    try {
+      if (nextState.active) {
+        localStorage.setItem(PRO_STORAGE_KEY, JSON.stringify(nextState));
+      } else {
+        localStorage.removeItem(PRO_STORAGE_KEY);
+      }
+    } catch {
+      // ignore storage quota errors
+    }
+  }
+
+  function handleActivateKey(e) {
+    e.preventDefault();
+    const cleaned = proKeyInput.trim().toUpperCase();
+    const validKeys = MONETIZATION.validProKeys.map((k) => k.toUpperCase());
+    if (validKeys.includes(cleaned)) {
+      saveProState({ active: true, type: "license", expiresAt: null });
+      setProError("");
+      setProKeyInput("");
+      setShowProModal(false);
+      setStatusNote("Pro Studio activated permanently on this device!");
+    } else {
+      setProError("Invalid Pro key. Check your purchase receipt or use the 24h Share Pass.");
+    }
+  }
+
+  function handleUnlockSharePass() {
+    const shareUrl = window.location.origin;
+    const text = encodeURIComponent(
+      `Check out ${MONETIZATION.brandName} — free 365-day festival wishes, Status videos & business posters: ${shareUrl}`
+    );
+    window.open(`https://wa.me/?text=${text}`, "_blank");
+    const expiresAt = Date.now() + 24 * 60 * 60 * 1000;
+    saveProState({ active: true, type: "pass", expiresAt });
+    setProError("");
+    setShowProModal(false);
+    setStatusNote("24-Hour Watermark-Free Pro Pass unlocked!");
+  }
+
+  function handleDeactivatePro() {
+    saveProState({ active: false, type: null, expiresAt: null });
+    setShowProModal(false);
+    setStatusNote("Switched back to Free Mode.");
+  }
 
   function getPosterConfig() {
     return {
@@ -361,69 +497,202 @@ export default function App() {
         </div>
       )}
 
-      {/* Pro Upgrade Modal */}
+      {/* Pro Upgrade & License Modal */}
       {showProModal && (
         <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
           <div className="w-full max-w-sm rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl">
             <div className="flex items-center justify-between">
               <h3 className="flex items-center gap-2 text-lg font-extrabold text-amber-400">
-                <Crown className="h-5 w-5" /> Unlock Pro Studio
+                <Crown className="h-5 w-5" /> {proUnlocked ? "Pro Studio Active" : "Unlock Pro Studio"}
               </h3>
               <button onClick={() => setShowProModal(false)} className="text-slate-400">
                 <X className="h-5 w-5" />
               </button>
             </div>
-            <ul className="mt-4 space-y-2.5 text-sm text-slate-300">
-              <li className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-emerald-400" /> Remove watermark on 1080p PNG & Video
-              </li>
-              <li className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-emerald-400" /> 100% Ad-free global & business studio
-              </li>
-              <li className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-emerald-400" /> Unlimited Business Brand profiles
-              </li>
-              <li className="flex items-center gap-2">
-                <Check className="h-4 w-4 text-emerald-400" /> All 13 global & regional languages unlocked
-              </li>
-            </ul>
-            <button
-              onClick={() => {
-                setProUnlocked(true);
-                setShowProModal(false);
-                setStatusNote("Watermark removed (Pro Demo active)!");
-              }}
-              className="mt-5 w-full rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 py-3 text-sm font-bold text-slate-950"
-            >
-              Test Free Watermark Removal (Demo)
-            </button>
+
+            {proUnlocked ? (
+              <div className="mt-4 space-y-4">
+                <div className="rounded-xl border border-emerald-500/30 bg-emerald-500/10 p-3.5 text-sm text-emerald-200">
+                  <p className="font-bold">
+                    {proState.type === "license" ? "Lifetime Pro License Active" : "24-Hour Free Pro Pass Active"}
+                  </p>
+                  <p className="mt-1 text-xs text-emerald-300/80">
+                    All watermarks and display ads are disabled on this device.
+                  </p>
+                </div>
+                <button
+                  onClick={handleDeactivatePro}
+                  className="w-full rounded-xl border border-slate-700 bg-slate-800 py-2.5 text-xs font-bold text-slate-200"
+                >
+                  Switch Back to Free Mode
+                </button>
+              </div>
+            ) : (
+              <>
+                <ul className="mt-4 space-y-2 text-sm text-slate-300">
+                  <li className="flex items-center gap-2">
+                    <Check className="h-4 w-4 shrink-0 text-emerald-400" /> Remove watermark on 1080p PNG & MP4 Video
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="h-4 w-4 shrink-0 text-emerald-400" /> 100% Ad-free global & business studio
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="h-4 w-4 shrink-0 text-emerald-400" /> All 13 global & regional languages
+                  </li>
+                  <li className="flex items-center gap-2">
+                    <Check className="h-4 w-4 shrink-0 text-emerald-400" /> Saved business branding all year round
+                  </li>
+                </ul>
+
+                <a
+                  href={MONETIZATION.proCheckoutUrl}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 py-3 text-sm font-extrabold text-slate-950"
+                >
+                  Get Pro ({MONETIZATION.proPriceLabel}) <ExternalLink className="h-4 w-4" />
+                </a>
+
+                <button
+                  type="button"
+                  onClick={handleUnlockSharePass}
+                  className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 py-2.5 text-xs font-bold text-emerald-300"
+                >
+                  <Share2 className="h-4 w-4" /> Share on WhatsApp for 24h Free Pro
+                </button>
+
+                <form onSubmit={handleActivateKey} className="mt-4 border-t border-slate-800 pt-4">
+                  <label className="mb-1.5 flex items-center gap-1.5 text-xs font-semibold text-slate-400">
+                    <KeyRound className="h-3.5 w-3.5" /> Already have a Pro Key?
+                  </label>
+                  <div className="flex gap-2">
+                    <input
+                      type="text"
+                      value={proKeyInput}
+                      onChange={(e) => setProKeyInput(e.target.value)}
+                      placeholder="Enter Pro Key"
+                      className="w-full rounded-lg border border-slate-700 bg-slate-950 px-3 py-2 text-xs text-slate-100 uppercase"
+                    />
+                    <button
+                      type="submit"
+                      className="shrink-0 rounded-lg bg-slate-800 px-3.5 py-2 text-xs font-bold text-amber-300 ring-1 ring-slate-700"
+                    >
+                      Activate
+                    </button>
+                  </div>
+                  {proError && <p className="mt-1.5 text-[11px] text-rose-400">{proError}</p>}
+                </form>
+              </>
+            )}
+          </div>
+        </div>
+      )}
+
+      {/* Legal & Info Modal (AdSense / Play Store Compliance) */}
+      {legalModal && (
+        <div className="fixed inset-0 z-40 flex items-center justify-center bg-black/80 p-4 backdrop-blur-sm">
+          <div className="max-h-[82vh] w-full max-w-md overflow-y-auto rounded-2xl border border-slate-800 bg-slate-900 p-5 shadow-2xl">
+            <div className="flex items-center justify-between border-b border-slate-800 pb-3">
+              <h3 className="flex items-center gap-2 text-base font-extrabold text-amber-400">
+                <ShieldCheck className="h-4 w-4" />
+                {legalModal === "about" && "About FestivalPoster Studio"}
+                {legalModal === "privacy" && "Privacy Policy"}
+                {legalModal === "terms" && "Terms of Use"}
+                {legalModal === "contact" && "Contact & Support"}
+              </h3>
+              <button onClick={() => setLegalModal(null)} className="text-slate-400">
+                <X className="h-5 w-5" />
+              </button>
+            </div>
+            <div className="mt-3.5 space-y-3 text-xs leading-relaxed text-slate-300">
+              {legalModal === "about" && (
+                <>
+                  <p>
+                    {MONETIZATION.brandName} is a 365-day creative web app by {MONETIZATION.studioOwner} built
+                    for generating personalized festival wishes, animated Status videos, and branded business
+                    posters across 13 global and regional languages.
+                  </p>
+                  <p>
+                    All image and video rendering happens locally on your own device using HTML5 Canvas for
+                    instant downloads and privacy.
+                  </p>
+                </>
+              )}
+              {legalModal === "privacy" && (
+                <>
+                  <p>
+                    <strong>On-Device Processing:</strong> Any photo, business logo, name, phone number, or
+                    greeting message you enter stays directly in your browser. We do not upload or store your
+                    personal photos or business contact info on external servers.
+                  </p>
+                  <p>
+                    <strong>Local Storage:</strong> Business branding details and Pro activation state are
+                    saved locally in your device browser storage so you do not have to re-type them. You can
+                    clear this anytime via your browser settings.
+                  </p>
+                  <p>
+                    <strong>Third-Party Ads & Links:</strong> Free-tier pages may display third-party
+                    advertisements (such as Google AdSense or partner networks) that may use cookies in
+                    accordance with their respective privacy policies.
+                  </p>
+                </>
+              )}
+              {legalModal === "terms" && (
+                <>
+                  <p>
+                    Posters and videos created in {MONETIZATION.brandName} may be shared freely for personal
+                    greetings and commercial business promotions on WhatsApp, Instagram, Facebook, and other
+                    social platforms.
+                  </p>
+                  <p>
+                    You are solely responsible for ensuring you own the rights to any photos, logos, or brand
+                    names you upload into your designs.
+                  </p>
+                </>
+              )}
+              {legalModal === "contact" && (
+                <>
+                  <p>
+                    Need help with Pro activation, custom business templates, or reporting an issue? Reach out
+                    to our team directly:
+                  </p>
+                  <p className="rounded-xl border border-slate-800 bg-slate-950 p-3 font-medium text-slate-200">
+                    Studio: {MONETIZATION.studioOwner}
+                    <br />
+                    Email: {MONETIZATION.supportEmail}
+                    <br />
+                    Web: {MONETIZATION.websiteUrl}
+                  </p>
+                </>
+              )}
+            </div>
           </div>
         </div>
       )}
 
       <div className="mx-auto max-w-5xl px-3.5 pt-3">
-        {/* Top Header */}
-        <header className="flex items-center justify-between border-b border-slate-800/80 pb-3">
-          <div className="flex items-center gap-2">
-            <Sparkles className="h-5 w-5 text-amber-400" />
-            <span className="text-lg font-extrabold tracking-tight">
+        {/* Top Header (Single-Row Compact Layout) */}
+        <header className="flex items-center justify-between gap-2 border-b border-slate-800/80 pb-3">
+          <div className="flex min-w-0 items-center gap-1.5">
+            <Sparkles className="h-5 w-5 shrink-0 text-amber-400" />
+            <span className="truncate text-base font-extrabold tracking-tight sm:text-lg">
               Festival<span className="text-amber-400">Poster</span> Studio
             </span>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-1.5">
             {installPrompt && (
               <button
                 onClick={handleInstallPwa}
-                className="flex items-center gap-1 rounded-full border border-slate-700 bg-slate-900 px-3 py-1.5 text-xs font-semibold text-slate-200"
+                className="flex items-center gap-1 whitespace-nowrap rounded-full border border-slate-700 bg-slate-900 px-2.5 py-1.5 text-[11px] font-semibold text-slate-200"
               >
                 <Smartphone className="h-3.5 w-3.5 text-amber-400" /> Install
               </button>
             )}
             <button
               onClick={() => setShowProModal(true)}
-              className="flex items-center gap-1 rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-3.5 py-1.5 text-xs font-extrabold text-slate-950"
+              className="flex items-center gap-1 whitespace-nowrap rounded-full bg-gradient-to-r from-amber-500 to-orange-500 px-3 py-1.5 text-[11px] font-extrabold text-slate-950"
             >
-              <Crown className="h-3.5 w-3.5" /> {proUnlocked ? "Pro Active" : "Go Pro"}
+              <Crown className="h-3.5 w-3.5" /> {proUnlocked ? "Pro" : "Go Pro"}
             </button>
           </div>
         </header>
@@ -472,12 +741,8 @@ export default function App() {
           </div>
         </section>
 
-        {/* Top Display Ad Slot */}
-        {!proUnlocked && (
-          <div className="my-3.5 rounded-xl border border-dashed border-slate-700 bg-slate-900/50 py-3 text-center text-xs text-slate-400">
-            Ad Slot (320x50 / Responsive Display Ad Ready)
-          </div>
-        )}
+        {/* Top Monetization / Ad Slot */}
+        <AdSlot placement="top" isPro={proUnlocked} onOpenPro={() => setShowProModal(true)} />
 
         {/* Dual Mode Switcher */}
         <div className="grid grid-cols-2 gap-1.5 rounded-xl border border-slate-800 bg-slate-900 p-1.5">
@@ -500,7 +765,7 @@ export default function App() {
         </div>
 
         {/* Region Filter Tabs */}
-        <div className="mt-3 flex items-center gap-1.5 overflow-x-auto no-scrollbar">
+        <div className="no-scrollbar mt-3 flex items-center gap-1.5 overflow-x-auto">
           {REGIONS.map((reg) => (
             <button
               key={reg.id}
@@ -769,12 +1034,40 @@ export default function App() {
           </div>
         </div>
 
-        {/* Bottom Ad Slot */}
-        {!proUnlocked && (
-          <div className="mt-4 rounded-xl border border-dashed border-slate-700 bg-slate-900/50 py-3 text-center text-xs text-slate-400">
-            Ad Slot (Native Card / Export Interstitial Ready)
+        {/* Bottom Monetization / Ad Slot */}
+        <AdSlot placement="bottom" isPro={proUnlocked} onOpenPro={() => setShowProModal(true)} />
+
+        {/* Production Website Footer (Legal & Brand Trust) */}
+        <footer className="mt-6 border-t border-slate-800/80 pt-5 text-center text-xs text-slate-400">
+          <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-medium text-slate-300">
+            <button type="button" onClick={() => setLegalModal("about")} className="hover:text-amber-400">
+              About
+            </button>
+            <button type="button" onClick={() => setLegalModal("privacy")} className="hover:text-amber-400">
+              Privacy Policy
+            </button>
+            <button type="button" onClick={() => setLegalModal("terms")} className="hover:text-amber-400">
+              Terms of Use
+            </button>
+            <button type="button" onClick={() => setLegalModal("contact")} className="hover:text-amber-400">
+              Contact
+            </button>
           </div>
-        )}
+          <p className="mt-3 text-[11px] text-slate-500">
+            © 2027 {MONETIZATION.brandName} • Built by{" "}
+            <a
+              href={MONETIZATION.websiteUrl}
+              target="_blank"
+              rel="noopener noreferrer"
+              className="text-slate-400 underline decoration-slate-700 hover:text-amber-400"
+            >
+              {MONETIZATION.studioOwner}
+            </a>
+          </p>
+          <p className="mt-1 text-[10px] text-slate-600">
+            100% On-Device Rendering • Photos & Brand Data Stay Private on Your Device
+          </p>
+        </footer>
       </div>
 
       {/* App-Style Bottom Navigation */}
