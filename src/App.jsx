@@ -290,7 +290,7 @@ export default function App() {
       setShowProModal(false);
       setStatusNote("Pro Studio activated permanently on this device!");
     } else {
-      setProError("Invalid Pro key. Check your purchase receipt or use the 24h Share Pass.");
+      setProError("Invalid Pro key. Check your receipt or use the 24h Share Pass.");
     }
   }
 
@@ -544,19 +544,24 @@ export default function App() {
                   </li>
                 </ul>
 
-                <a
-                  href={MONETIZATION.proCheckoutUrl}
-                  target="_blank"
-                  rel="noopener noreferrer"
-                  className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 py-3 text-sm font-extrabold text-slate-950"
-                >
-                  Get Pro ({MONETIZATION.proPriceLabel}) <ExternalLink className="h-4 w-4" />
-                </a>
+                {MONETIZATION.proCheckoutUrl && (
+                  <a
+                    href={MONETIZATION.proCheckoutUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="mt-4 flex w-full items-center justify-center gap-2 rounded-xl bg-gradient-to-r from-amber-500 to-orange-500 py-3 text-sm font-extrabold text-slate-950"
+                  >
+                    Get Pro{MONETIZATION.proPriceLabel ? ` (${MONETIZATION.proPriceLabel})` : ""}{" "}
+                    <ExternalLink className="h-4 w-4" />
+                  </a>
+                )}
 
                 <button
                   type="button"
                   onClick={handleUnlockSharePass}
-                  className="mt-2.5 flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 py-2.5 text-xs font-bold text-emerald-300"
+                  className={`${
+                    MONETIZATION.proCheckoutUrl ? "mt-2.5" : "mt-4"
+                  } flex w-full items-center justify-center gap-2 rounded-xl border border-emerald-500/40 bg-emerald-500/10 py-3 text-xs font-bold text-emerald-300`}
                 >
                   <Share2 className="h-4 w-4" /> Share on WhatsApp for 24h Free Pro
                 </button>
@@ -595,7 +600,7 @@ export default function App() {
             <div className="flex items-center justify-between border-b border-slate-800 pb-3">
               <h3 className="flex items-center gap-2 text-base font-extrabold text-amber-400">
                 <ShieldCheck className="h-4 w-4" />
-                {legalModal === "about" && "About FestivalPoster Studio"}
+                {legalModal === "about" && `About ${MONETIZATION.brandName}`}
                 {legalModal === "privacy" && "Privacy Policy"}
                 {legalModal === "terms" && "Terms of Use"}
                 {legalModal === "contact" && "Contact & Support"}
@@ -608,9 +613,10 @@ export default function App() {
               {legalModal === "about" && (
                 <>
                   <p>
-                    {MONETIZATION.brandName} is a 365-day creative web app by {MONETIZATION.studioOwner} built
-                    for generating personalized festival wishes, animated Status videos, and branded business
-                    posters across 13 global and regional languages.
+                    {MONETIZATION.brandName} is a 365-day creative web app
+                    {MONETIZATION.studioOwner ? ` by ${MONETIZATION.studioOwner}` : ""} built for generating
+                    personalized festival wishes, animated Status videos, and branded business posters across
+                    13 global and regional languages.
                   </p>
                   <p>
                     All image and video rendering happens locally on your own device using HTML5 Canvas for
@@ -632,8 +638,7 @@ export default function App() {
                   </p>
                   <p>
                     <strong>Third-Party Ads & Links:</strong> Free-tier pages may display third-party
-                    advertisements (such as Google AdSense or partner networks) that may use cookies in
-                    accordance with their respective privacy policies.
+                    advertisements that may use cookies in accordance with their respective privacy policies.
                   </p>
                 </>
               )}
@@ -653,16 +658,19 @@ export default function App() {
               {legalModal === "contact" && (
                 <>
                   <p>
-                    Need help with Pro activation, custom business templates, or reporting an issue? Reach out
-                    to our team directly:
+                    Need help with Pro activation, custom business templates, or reporting an issue?
                   </p>
-                  <p className="rounded-xl border border-slate-800 bg-slate-950 p-3 font-medium text-slate-200">
-                    Studio: {MONETIZATION.studioOwner}
-                    <br />
-                    Email: {MONETIZATION.supportEmail}
-                    <br />
-                    Web: {MONETIZATION.websiteUrl}
-                  </p>
+                  {MONETIZATION.studioOwner || MONETIZATION.supportEmail || MONETIZATION.websiteUrl ? (
+                    <div className="space-y-1 rounded-xl border border-slate-800 bg-slate-950 p-3 font-medium text-slate-200">
+                      {MONETIZATION.studioOwner && <p>Publisher: {MONETIZATION.studioOwner}</p>}
+                      {MONETIZATION.supportEmail && <p>Email: {MONETIZATION.supportEmail}</p>}
+                      {MONETIZATION.websiteUrl && <p>Web: {MONETIZATION.websiteUrl}</p>}
+                    </div>
+                  ) : (
+                    <p className="rounded-xl border border-slate-800 bg-slate-950 p-3 text-slate-400">
+                      Contact details will be added here shortly.
+                    </p>
+                  )}
                 </>
               )}
             </div>
@@ -1037,7 +1045,7 @@ export default function App() {
         {/* Bottom Monetization / Ad Slot */}
         <AdSlot placement="bottom" isPro={proUnlocked} onOpenPro={() => setShowProModal(true)} />
 
-        {/* Production Website Footer (Legal & Brand Trust) */}
+        {/* Production Website Footer */}
         <footer className="mt-6 border-t border-slate-800/80 pt-5 text-center text-xs text-slate-400">
           <div className="flex flex-wrap items-center justify-center gap-x-4 gap-y-2 font-medium text-slate-300">
             <button type="button" onClick={() => setLegalModal("about")} className="hover:text-amber-400">
@@ -1054,15 +1062,24 @@ export default function App() {
             </button>
           </div>
           <p className="mt-3 text-[11px] text-slate-500">
-            © 2027 {MONETIZATION.brandName} • Built by{" "}
-            <a
-              href={MONETIZATION.websiteUrl}
-              target="_blank"
-              rel="noopener noreferrer"
-              className="text-slate-400 underline decoration-slate-700 hover:text-amber-400"
-            >
-              {MONETIZATION.studioOwner}
-            </a>
+            © 2027 {MONETIZATION.brandName}
+            {MONETIZATION.studioOwner && (
+              <>
+                {" "}• Built by{" "}
+                {MONETIZATION.websiteUrl ? (
+                  <a
+                    href={MONETIZATION.websiteUrl}
+                    target="_blank"
+                    rel="noopener noreferrer"
+                    className="text-slate-400 underline decoration-slate-700 hover:text-amber-400"
+                  >
+                    {MONETIZATION.studioOwner}
+                  </a>
+                ) : (
+                  <span className="text-slate-400">{MONETIZATION.studioOwner}</span>
+                )}
+              </>
+            )}
           </p>
           <p className="mt-1 text-[10px] text-slate-600">
             100% On-Device Rendering • Photos & Brand Data Stay Private on Your Device
