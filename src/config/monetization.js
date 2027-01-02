@@ -1,21 +1,21 @@
 export const MONETIZATION = {
-  // Brand & Legal Footer Details
+  // Brand & Legal Footer Details (leave optional fields "" to hide them)
   brandName: "FestivalPoster Studio",
-  studioOwner: "SynthLabsStudio",
-  websiteUrl: "https://synthlabsstudio.com",
-  supportEmail: "support@synthlabsstudio.com",
+  studioOwner: "",
+  websiteUrl: "",
+  supportEmail: "",
 
   // Ad Network Mode:
-  // "promo"   = Clean built-in upgrade/share banners (default until ad network is approved)
+  // "promo"   = Built-in Pro / Share banner (default until ad network is approved)
   // "adsense" = Google AdSense responsive units (requires adsbygoogle.js in index.html)
   // "custom"  = Adsterra / Monetag / custom HTML banner snippet
   adMode: "promo",
 
   // Google AdSense settings (used when adMode is "adsense")
-  adsenseClient: "", // e.g., "ca-pub-XXXXXXXXXXXXXXXX"
+  adsenseClient: "",
   adsenseSlots: {
-    top: "", // e.g., "1234567890"
-    bottom: "" // e.g., "0987654321"
+    top: "",
+    bottom: ""
   },
 
   // Custom HTML banners (used when adMode is "custom")
@@ -24,15 +24,12 @@ export const MONETIZATION = {
     bottomHtml: ""
   },
 
-  // Real Pro Checkout Settings (Gumroad, Lemon Squeezy, Razorpay, or UPI payment page)
-  proPriceLabel: "$4.99 / ₹199 One-Time",
-  proCheckoutUrl: "https://sancares.gumroad.com",
+  // Dedicated Pro Checkout Link (leave "" to hide the paid checkout button until ready)
+  proPriceLabel: "",
+  proCheckoutUrl: "",
 
-  // License keys that unlock permanent Pro on the user's device.
-  // Deliver one of these keys automatically on your Gumroad / Lemon Squeezy receipt.
+  // License keys that unlock permanent Pro on the user's device
   validProKeys: [
-    "FPS-PRO-2027",
-    "SYNTH-PRO-2027",
-    "FOUNDER-2027"
+    "FPS-PRO-2027"
   ]
 };
